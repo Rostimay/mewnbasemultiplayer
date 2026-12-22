@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix19`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix20`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix19 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix20 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -43,6 +43,7 @@
 - **fix17:** Красная вспышка урона и уведомление о сломанном колесе показываются только игрокам внутри повреждённой машины.
 - **fix18:** Убрано преждевременное сохранение/восстановление инвентаря до прихода ника (`APPEARANCE`), автоочистка «призрачных» мест в технике (`clearGhostVehicleSeats`), надёжная доставка `VEH_OCCUPY`/`VEH_ENTER`/`VEH_EXIT` и принудительное отображение скина/видимости удалённых игроков с автовыходом из рассинхронизированной машины.
 - **fix19:** Исправлен жёсткий рассинхрон позиций и езды техники: добавлена защита от NPE в `GameLoader.updateWorldData` (при подключении друга больше не отправляется старый `gameSave.json`); хост отправляет `VEH_OCCUPY` + `VEH_STATE` для всей техники (включая припаркованную) при входе клиента, при посадке/выходе и периодически каждые 1.5 сек; добавлен `Vehicle.snapTransformWithWheels` для телепортации машины вместе с колёсами без «резинки» Box2D; `VEH_STATE` от клиента теперь применяется через `netControlled` / `setNetTarget` и больше не конфликтует с локальной физикой хоста; при отклонённом `VEH_STATE` сервер принудительно корректирует позицию и занятость машины на клиенте.
+- **fix20:** Автоподтягивание никнеймов из **Steam** (`SteamFriends.getPersonaName()` → `config/loginusers.vdf` → fallback `user.name`) в `MoonBase` и `MultiplayerConfigMenu`; убрана «залипшая» голова водителя в пустой технике (проверка занятости в `Vehicle.applyNetState` и `Vehicle.update`); гарантированный выход из машины (очистка «призрачных» мест при посадке на хосте, расширенный поиск свободного тайла в радиусе 2–3 и fallback на текущую клетку, сброс зума камеры в `exitVehicleRemote`); исправлено повреждение `multiplayer_players.json` (`child.toJson(OutputType.json)` вместо невалидного `child.toString()` + проверка `{...}` при записи + автовосстановление из `prevSave1`/`prevSave2`), из-за которого у друга при перезаходе копировался инвентарь хоста.
 
 ## Как публиковать новые обновления
 
