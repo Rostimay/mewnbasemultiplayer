@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix27`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix28`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix27 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix28 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -51,6 +51,7 @@
 - **fix25:** Личные звуки у каждого игрока: заглушены шаги (`PlayerAnimController`), переключение ветра/улицы (`Player.toggleInsideOutside`), звук двигателя, бура, посадки и аварий для чужой техники (`Vehicle`, `Buggie`, `Tank` — только при `isLocalPlayerInside()`). Исправлен рассинхрон и удаление предметов в хранилищах базы (`Server.java`: убрано двойное применение `BASE_INV_SYNC` на хосте и эхо отправителю, автоочистка залипших локов отключившихся клиентов, разрешение сохранения при свободном локе `-1`). Исправлено пополнение кислорода костюма на базе у клиента (`BaseGroup.java`, `MultiplayerNetworkHelper.java`: теперь `bm.hasAir`/`bm.hasPower` обновляются на клиенте, и сервер сразу рассылает `BASE_RES_SYNC` при подключении).
 - **fix26:** Устранён дюп ресурсов и рассинхрон в **бурах и хранилищах** (`MiningRigUI`, `StorageUI`, `Server`): сервер теперь отправляет актуальный `BASE_INV_SYNC` при открытии (`BASE_LOCK`), при отказе (`BASE_LOCK_DENY`) и **перед** закрытием (`BASE_UNLOCK`); второй игрок больше не может оставаться внутри заблокированного окна хранилища/бура и забирать старые ресурсы после выхода первого.
 - **fix27:** Полностью убрано старое отталкивание игроков (`dist < 28f` в `Player.java`) и добавлено обнуление скорости (`setLinearVelocity(0, 0)`) в открытом меню/хранилище (`inputModes.menu`) — игроки больше не «скользят как по льду», когда открывают хранилища.
+- **fix28:** Исправлено визуальное состояние питания и кислорода модулей базы на клиенте (`BaseGroup.java`, `MultiplayerNetworkHelper.java`): вместо прямой записи полей `bm.hasAir`/`bm.hasPower` вызывается `bm.toggleResource(BaseResources.oxygen/power, ...)`, чтобы при отсутствии энергии у хоста модули на клиенте корректно гасли и показывали жёлтую иконку молнии (и не продолжали генерировать кислород).
 
 ## Как публиковать новые обновления
 
