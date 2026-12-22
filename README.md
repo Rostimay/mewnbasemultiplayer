@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix29`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix30`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix29 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix30 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -53,6 +53,7 @@
 - **fix27:** Полностью убрано старое отталкивание игроков (`dist < 28f` в `Player.java`) и добавлено обнуление скорости (`setLinearVelocity(0, 0)`) в открытом меню/хранилище (`inputModes.menu`) — игроки больше не «скользят как по льду», когда открывают хранилища.
 - **fix28:** Исправлено визуальное состояние питания и кислорода модулей базы на клиенте (`BaseGroup.java`, `MultiplayerNetworkHelper.java`): вместо прямой записи полей `bm.hasAir`/`bm.hasPower` вызывается `bm.toggleResource(BaseResources.oxygen/power, ...)`, чтобы при отсутствии энергии у хоста модули на клиенте корректно гасли и показывали жёлтую иконку молнии (и не продолжали генерировать кислород).
 - **fix29:** Исправлен вылет игры при установке бура (`MiningRig`) на повреждённый/чёрный тайл земли (`Chunk.getGroundTile` → `null` NPE в `MiningRig.<init>` и `calcMiningSpeed`, а также `MiningRigUI`): добавлены null-проверки с fallback на `ground` и потайловое автовосстановление недостающих клеток земли в `ChunkLoader.loadGroundTiles()`. Добавлена полная синхронизация **ракет и стартовых площадок** (`LAUNCHPAD_EVENT` в `LaunchPad`, `RocketDrawable`, `RocketCrafter`, `LaunchPadMenu`, `LaunchControls`, `RenameLaunchpadPopup`, `MultiplayerNetworkHelper`, `Server`, `Client`): посадка/отмена, обратный отсчёт, створки башен, запуск двигателя, взлёт, посадка на целевой площадке, заправка/слив, разборка и переименование — без захвата камеры, затухания или HUD у наблюдающего игрока. Исправлен баг с «застрявшей» стройкой ракеты и повторным получением целевого `LaunchPad` после телепортации.
+- **fix30:** Убрана потеря изменений мира во время подключения друга: на сервере добавлен кольцевой буфер мутаций (`recordWorldMutation` / `getMutationsSince` от `worldSnapshotSeq` до `saveGame`) с досылкой пропущенных изменений и живых снапшотов всех `LaunchPad`, `ItemCrafter` и `BaseGroup`, а на клиенте — буфер `pendingWorldPackets`, который применяется в FIFO-порядке сразу после загрузки `screen.world`. При перезаходе друг спавнится на **последней сохранённой позиции** из `multiplayer_players.json` (fallback к хосту — только для нового игрока без сохранённых координат). Усилена синхронизация **ракет** (`RocketCrafter.addItemToBuildQueue()` сразу шлёт `CRAFTER_STATE`, `ensureChunkLoadedForNetwork` грузит оба чанка при `TAKEOFF`/`LAND`, пустые площадки гарантированно очищают ракету у клиента при входе) и **нефтепереработки / баков топлива** (`Refinery.java` null-защита `getBaseGroup()`, `LaunchPad` шлёт `BASE_RES_DELTA` при заправке/сливе/старте, `handleBaseResDelta` поддерживает отрицательные значения для возврата топлива в `FuelTank`).
 
 ## Как публиковать новые обновления
 
