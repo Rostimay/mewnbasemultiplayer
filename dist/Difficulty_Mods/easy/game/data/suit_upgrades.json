@@ -1,0 +1,36 @@
+{
+  "suitLevels": [
+    {
+      "level": 0,
+      "maxAir": 200,
+      "maxSuitPower": 60,
+      "maxHunger": 240,
+      "foodConsumptionRate": 0.5,
+      "maxHealth": 100
+    },
+    {
+      "level": 1,
+      "maxAir": 300,
+      "maxSuitPower": 90,
+      "maxHunger": 240,
+      "foodConsumptionRate": 0.45,
+      "maxHealth": 100
+    },
+    {
+      "level": 2,
+      "maxAir": 400,
+      "maxSuitPower": 120,
+      "maxHunger": 300,
+      "foodConsumptionRate": 0.3,
+      "maxHealth": 150
+    },
+    {
+      "level": 3,
+      "maxAir": 600,
+      "maxSuitPower": 240,
+      "maxHunger": 300,
+      "foodConsumptionRate": 0.1,
+      "maxHealth": 200
+    }
+  ]
+}

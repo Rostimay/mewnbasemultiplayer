@@ -34,3 +34,6 @@ META-INF/
 .vscode/
 *.code-workspace
 test_script.ps1
+
+!dist/
+!dist/**

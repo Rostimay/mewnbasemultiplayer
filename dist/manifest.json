@@ -1,0 +1,202 @@
+{
+  "version": "5.2",
+  "coop_version": "v1.0.4-fix17 (1.0.2)",
+  "files": {
+    "Difficulty_Mods/README.md": {
+      "sha256": "55864d67f85355962784f02326713eb8613cbddccf45c688f5b4349132f02bf1",
+      "size": 2162
+    },
+    "Difficulty_Mods/easy/creatures.json": {
+      "sha256": "5a420dd340c9eb930c91f70ebd8212ee7b0dd42a3abd07c8b7da6722448e0f6d",
+      "size": 14812
+    },
+    "Difficulty_Mods/easy/items.json": {
+      "sha256": "b03759409ce839671921fa0524765bb632631149b963dea1d21ba9e358a6ee46",
+      "size": 57294
+    },
+    "Difficulty_Mods/easy/suit_upgrades.json": {
+      "sha256": "03c4a47bf2e8c14769908818a62ff84883320fc4d49cf900e1e9a8aa0d2ac604",
+      "size": 698
+    },
+    "Difficulty_Mods/easy/techTree.json": {
+      "sha256": "e3004eb923aa3428d06bf0058dbaf814d2b5cbda8792fa8161038366b25e501c",
+      "size": 2674
+    },
+    "Difficulty_Mods/easy/techtree.atlas": {
+      "sha256": "b7528a356128b86a4685a0ac0e289d3711e7847ff050374872e16e90e8469c06",
+      "size": 2806
+    },
+    "Difficulty_Mods/easy/weather.json": {
+      "sha256": "ba5243e28686fe32eb1ffd0a5db15de851ab9266e0840c90da253b0a7a1b610d",
+      "size": 2567
+    },
+    "Difficulty_Mods/easy/game/data/items.json": {
+      "sha256": "b03759409ce839671921fa0524765bb632631149b963dea1d21ba9e358a6ee46",
+      "size": 57294
+    },
+    "Difficulty_Mods/easy/game/data/suit_upgrades.json": {
+      "sha256": "03c4a47bf2e8c14769908818a62ff84883320fc4d49cf900e1e9a8aa0d2ac604",
+      "size": 698
+    },
+    "Difficulty_Mods/hard/creatures.json": {
+      "sha256": "98c297e5842485b3f06dc3e38889badf6292c354e8b7cb5ff818df62b4f9a5bd",
+      "size": 14923
+    },
+    "Difficulty_Mods/hard/items.json": {
+      "sha256": "02d791019d89955bd9e0a3e85620a109fadc809cdec232f99a2fb94155e65b77",
+      "size": 57304
+    },
+    "Difficulty_Mods/hard/suit_upgrades.json": {
+      "sha256": "687bb546f7729d8dbfd3cb196181239e6c78b3c826d47ae29a4c002d0a78977c",
+      "size": 731
+    },
+    "Difficulty_Mods/hard/techTree.json": {
+      "sha256": "105443b7d8ffff7b3ce1238a50865845804ea3870b53d2366cc81913ba530602",
+      "size": 2682
+    },
+    "Difficulty_Mods/hard/techtree.atlas": {
+      "sha256": "b7528a356128b86a4685a0ac0e289d3711e7847ff050374872e16e90e8469c06",
+      "size": 2806
+    },
+    "Difficulty_Mods/hard/weather.json": {
+      "sha256": "016e06528c26490a629739ce3521ffe94e7f018714ae50f39a0bb5ca47d7cc21",
+      "size": 2575
+    },
+    "Difficulty_Mods/hard/game/data/items.json": {
+      "sha256": "ff36472cc835a096aaa0c0e25e96f30302e674f10f9b610e9aaadbbc4d086c48",
+      "size": 57296
+    },
+    "Difficulty_Mods/hard/game/data/suit_upgrades.json": {
+      "sha256": "927ed604d780bbac9f9ade180bce476057668ef84cdd57711a521e70547de051",
+      "size": 702
+    },
+    "Difficulty_Mods/hell/creatures.json": {
+      "sha256": "be1c6980844597fd33a49919b4127dd39e31ee0ea44cf910fa21b90f300950e6",
+      "size": 14910
+    },
+    "Difficulty_Mods/hell/items.json": {
+      "sha256": "886d5b96264094f5a5d2dcf74b0f6d958d62aa08506b6af441b21eb39ddbe5f2",
+      "size": 57322
+    },
+    "Difficulty_Mods/hell/suit_upgrades.json": {
+      "sha256": "77c89217c5228a5de80e1bde487884120915705f3b4d702c08e32ded107bb598",
+      "size": 696
+    },
+    "Difficulty_Mods/hell/techTree.json": {
+      "sha256": "80137b020760c4a8f7db41dec756c0945f0bbf4871d2fdaa37094506143adc23",
+      "size": 2683
+    },
+    "Difficulty_Mods/hell/techtree.atlas": {
+      "sha256": "b7528a356128b86a4685a0ac0e289d3711e7847ff050374872e16e90e8469c06",
+      "size": 2806
+    },
+    "Difficulty_Mods/hell/weather.json": {
+      "sha256": "200bf0c7293ed060248f9709761a2852e994832f263763e004bc4539b84adee7",
+      "size": 2648
+    },
+    "Difficulty_Mods/hell/game/data/items.json": {
+      "sha256": "99d75a7b6221629d9852698c018a132d781d8a1cdc1a6f966ac31a872ddc4379",
+      "size": 57342
+    },
+    "Difficulty_Mods/hell/game/data/suit_upgrades.json": {
+      "sha256": "a49e2f72d3e447a53063743e9adccd30a52a9a22d600f3987df2cf5831016b81",
+      "size": 701
+    },
+    "Difficulty_Mods/medium/creatures.json": {
+      "sha256": "41b3bce6b23972bf9e226023980fbf0ad2a8dc5789b62965c9ff7d1cc0b1072b",
+      "size": 14892
+    },
+    "Difficulty_Mods/medium/items.json": {
+      "sha256": "7d9f35dc90e4bdb40bafe4645142a71a22b42d82ee5a18ca8adb5e07f15850e3",
+      "size": 57297
+    },
+    "Difficulty_Mods/medium/suit_upgrades.json": {
+      "sha256": "5df6bad88d1a8725b2668eb8acd40a9a39a740c1670d6e93bd97525f94abf4e9",
+      "size": 705
+    },
+    "Difficulty_Mods/medium/techTree.json": {
+      "sha256": "e0dd827ed6e051998bf13d7fb0f26661f652dffe22544302b578b8571e63642b",
+      "size": 2674
+    },
+    "Difficulty_Mods/medium/techtree.atlas": {
+      "sha256": "b7528a356128b86a4685a0ac0e289d3711e7847ff050374872e16e90e8469c06",
+      "size": 2806
+    },
+    "Difficulty_Mods/medium/weather.json": {
+      "sha256": "5bbdb8d672b702e2c72d8a8d5d7b326b6439a9854b390a172347197e7181076b",
+      "size": 2646
+    },
+    "Difficulty_Mods/medium/game/data/items.json": {
+      "sha256": "53a0d54fbd0bca5a4268d608682ce9459cecbd6cdac16d6c1c8dd4d171559692",
+      "size": 57295
+    },
+    "Difficulty_Mods/medium/game/data/suit_upgrades.json": {
+      "sha256": "64cf670fc7d0324d93e2fafcb9d1239d83d2b82715acee7e49832ec37d29f200",
+      "size": 702
+    },
+    "Difficulty_Mods/nightmare/creatures.json": {
+      "sha256": "19e687862210fe9b7711b7ccff62397af514c4f541a7af47d61f09e07e6c5d66",
+      "size": 14966
+    },
+    "Difficulty_Mods/nightmare/items.json": {
+      "sha256": "b9ad2720ae6d370d2c937e5d1cf5406c49a49ff9f21d3e6d360182652008211b",
+      "size": 57323
+    },
+    "Difficulty_Mods/nightmare/suit_upgrades.json": {
+      "sha256": "09075ca0ef096abda0439eaf3176a66aea3aeb4c09c2a62bb79455e6f217d7d4",
+      "size": 719
+    },
+    "Difficulty_Mods/nightmare/techTree.json": {
+      "sha256": "f45b55fbecbeb6da09c6b23631a6bd637d17b9349a51e6de89581003c8b6fc47",
+      "size": 2682
+    },
+    "Difficulty_Mods/nightmare/techtree.atlas": {
+      "sha256": "b7528a356128b86a4685a0ac0e289d3711e7847ff050374872e16e90e8469c06",
+      "size": 2806
+    },
+    "Difficulty_Mods/nightmare/weather.json": {
+      "sha256": "af0756dc80f18eb14311674a7cf9ecc9abae858c74b16b66c69eb1ed28baed91",
+      "size": 2645
+    },
+    "Difficulty_Mods/nightmare/game/data/items.json": {
+      "sha256": "69d3743299a8d0c5aae148ba07cc3556b54d5561dc91fce9d76113a5b57a4813",
+      "size": 57301
+    },
+    "Difficulty_Mods/nightmare/game/data/suit_upgrades.json": {
+      "sha256": "d2e78f13cdd15894d8cc72399a983e5bf69af7bc79b8a5beb7311f34bc1dd6b2",
+      "size": 700
+    },
+    "app/web/icon.png": {
+      "sha256": "bb86325ba77cc3d70a42b8fe2e2880d1c1b39c971f1bb7e9ba89ecbc0900243c",
+      "size": 108642
+    },
+    "app/web/index.html": {
+      "sha256": "76dc385ba628f9a76b31d31d80e1b966f6ba63da84da2b91bbe43083826b5536",
+      "size": 13544
+    },
+    "app/web/script.js": {
+      "sha256": "4bb745bee08e68eaf2362a987c5f6230867fb34628344e759f0e4158b3eade88",
+      "size": 24597
+    },
+    "app/web/style.css": {
+      "sha256": "25018fd28bc83742b802c9551fb81440217c55d5a84b5e11326dad5355e209e4",
+      "size": 27665
+    },
+    "app/patches/MewnBaseMP-v1.0.4-1.0.2.zip": {
+      "sha256": "a022c243852cee432362379b8b94dc7ac08623277a41c5423da8ce4ff4e58756",
+      "size": 807957
+    },
+    "app/patches/coop_version.txt": {
+      "sha256": "ea681d697c6140f35c4aa45d444c4ed548b71cb374a9fbaef1a8bcdb6eefdd34",
+      "size": 21
+    },
+    "app/icon.ico": {
+      "sha256": "55e7d47c54809851d2a99e0d15f39fc10cdd4a6783a1ebc548e7652c9d1d510e",
+      "size": 156720
+    },
+    "MewnBase Launcher.exe": {
+      "sha256": "89d794f842534c60640042a1eb34acd97ac476b3bdce8f3d21ba73ad39f70ebc",
+      "size": 9159823
+    }
+  }
+}

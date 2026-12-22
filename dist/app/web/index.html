@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MewnBase</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Subtle SVG grain overlay for anodized black-graphite glass -->
+    <svg class="grain-svg" aria-hidden="true">
+        <filter id="glass-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/>
+            <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <rect width="100%" height="100%" filter="url(#glass-grain)"/>
+    </svg>
+
+    <!-- Drifting monochrome graphite ambient light field -->
+    <div class="ambient-scene" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <img src="icon.png" alt="MewnBase" class="brand-icon">
+                <span class="brand-name">MewnBase</span>
+            </div>
+
+            <nav class="tabs-pill" id="tabs-pill" role="tablist">
+                <span class="tab-glider" id="tab-glider" aria-hidden="true"></span>
+                <button class="tab-btn active" data-tab="launch" role="tab" aria-selected="true">
+                    Игра
+                </button>
+                <button class="tab-btn" data-tab="saves" role="tab" aria-selected="false">
+                    Сейвы
+                    <span class="tab-badge" id="badge-backups">0</span>
+                </button>
+                <button class="tab-btn" data-tab="coop" role="tab" aria-selected="false">
+                    COOP
+                </button>
+                <button class="tab-btn" data-tab="logs" role="tab" aria-selected="false">
+                    Логи
+                </button>
+            </nav>
+
+            <div class="status-pill ok" id="pill-state">
+                <span class="status-dot"></span>
+                <span id="pill-state-text">Готов</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- TAB 1: LAUNCH -->
+            <section class="tab-panel active" id="tab-launch">
+                <div class="alert-banner hidden" id="cloud-alert">
+                    <div class="alert-body">
+                        <strong>Риск потери сохранений</strong>
+                        <p id="cloud-alert-text"></p>
+                    </div>
+                    <button class="btn btn-glass btn-sm" id="btn-goto-saves">Сейвы</button>
+                </div>
+
+                <div class="difficulty-grid" id="difficulty-grid"></div>
+
+                <div class="options-bar">
+                    <label class="toggle-card danger glass-track" id="card-hardcore">
+                        <input type="checkbox" id="toggle-hardcore">
+                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        <span class="toggle-info">
+                            <strong>Хардкор</strong>
+                            <small>Удаление сейва при смерти</small>
+                        </span>
+                    </label>
+
+                    <label class="toggle-card glass-track" id="card-autobackup">
+                        <input type="checkbox" id="toggle-autobackup">
+                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        <span class="toggle-info">
+                            <strong>Автобэкап в ZIP</strong>
+                            <small id="autobackup-hint">Каждые 5 мин и после выхода</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="launch-actions">
+                    <button class="btn btn-primary glass-track" id="btn-launch">
+                        <span>Запустить игру</span>
+                    </button>
+                    <button class="btn btn-glass glass-track" id="btn-launch-vanilla">
+                        <span>Ванилла</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: SAVES & BACKUPS -->
+            <section class="tab-panel" id="tab-saves">
+                <div class="lg-panel backup-controls">
+                    <div class="control-group">
+                        <label class="field-label" for="select-interval">Интервал</label>
+                        <select id="select-interval" class="select">
+                            <option value="3">3 мин</option>
+                            <option value="5">5 мин</option>
+                            <option value="10">10 мин</option>
+                            <option value="15">15 мин</option>
+                            <option value="30">30 мин</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label class="field-label" for="select-max-backups">Лимит на мир</label>
+                        <select id="select-max-backups" class="select">
+                            <option value="10">10 ZIP</option>
+                            <option value="20">20 ZIP</option>
+                            <option value="50">50 ZIP</option>
+                        </select>
+                    </div>
+                    <div class="control-buttons">
+                        <button class="btn btn-primary btn-sm glass-track" id="btn-backup-all"><span>Бэкап сейчас</span></button>
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-open-backups"><span>Папка ZIP</span></button>
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-refresh-worlds"><span>Обновить</span></button>
+                    </div>
+                </div>
+
+                <div class="worlds-grid" id="worlds-grid"></div>
+
+                <div class="section-head">
+                    <h2>Архивы ZIP</h2>
+                    <select id="filter-world" class="select select-sm">
+                        <option value="">Все миры</option>
+                    </select>
+                </div>
+
+                <div class="lg-panel table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Мир</th>
+                                <th>Дата</th>
+                                <th>Тип</th>
+                                <th>Размер</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="backups-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 3: COOP (MewnBaseMP v1.0.4) -->
+            <section class="tab-panel" id="tab-coop">
+                <div class="lg-panel coop-card">
+                    <div class="coop-head">
+                        <div>
+                            <h2>Кооператив · MewnBaseMP</h2>
+                            <p class="coop-sub">Совместное выживание по TCP (порт 7777). Собирается поверх чистого JAR 1.0.2 с выбранной сложностью.</p>
+                        </div>
+                        <span class="soon-badge" id="coop-patch-badge">Проверка…</span>
+                    </div>
+
+                    <div class="coop-features">
+                        <div class="coop-feature glass-track">
+                            <strong>Хост (порт 7777)</strong>
+                            <p>В меню игры: MULTIPLAYER → Create Server (7777) → выбрать сохранение.</p>
+                        </div>
+                        <div class="coop-feature glass-track">
+                            <strong>Подключение</strong>
+                            <p>MULTIPLAYER → IP хоста (LAN или Radmin VPN) → порт 7777 → Connect.</p>
+                        </div>
+                        <div class="coop-feature glass-track">
+                            <strong>Совместимость</strong>
+                            <p>У всех игроков должна быть одинаковая сложность. Автобэкап ZIP защитит мир перед входом.</p>
+                        </div>
+                    </div>
+
+                    <div class="coop-footer">
+                        <button class="btn btn-primary glass-track coop-cta" id="btn-launch-coop">
+                            <span id="btn-launch-coop-text">Запустить COOP</span>
+                        </button>
+                        <button class="btn btn-glass glass-track coop-cta-sec" id="btn-launch-coop-vanilla">
+                            <span>COOP (Ванилла)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg-panel sync-card">
+                    <div class="sync-head">
+                        <div>
+                            <h3>Обновление с GitHub</h3>
+                            <p class="coop-sub">Автоматическая загрузка свежих фиксов COOP, модов сложности и лаунчера из форка <code>Rostimay/mewnbasemultiplayer</code>.</p>
+                        </div>
+                        <span class="soon-badge" id="github-repo-badge">GitHub</span>
+                    </div>
+
+                    <div class="sync-box">
+                        <div class="sync-input-row">
+                            <button class="btn btn-primary btn-sm glass-track" id="btn-sync-update">
+                                <span>Обновить с GitHub</span>
+                            </button>
+                        </div>
+                        <div class="sync-progress hidden" id="sync-progress">
+                            <div class="sync-progress-bar">
+                                <div class="sync-progress-fill" id="sync-progress-fill"></div>
+                            </div>
+                            <div class="sync-status-text" id="sync-status-text"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LOGS -->
+            <section class="tab-panel" id="tab-logs">
+                <div class="lg-panel tools-bar">
+                    <span class="tools-title">Журнал и сервис</span>
+                    <div class="control-buttons">
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-restore-vanilla">
+                            <span>Откатить ваниллу</span>
+                        </button>
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-open-game">
+                            <span>Папка игры</span>
+                        </button>
+                        <button class="btn btn-ghost btn-sm" id="btn-clear-logs">
+                            Очистить
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg-panel gamedir-bar">
+                    <label class="sync-toggle">
+                        <input type="checkbox" id="toggle-borderless" checked>
+                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        <span class="toggle-info">
+                            <strong>Без рамок (фикс курсора и мигания)</strong>
+                            <small>Запускает игру в оконном режиме на весь экран без рамок — курсор всегда виден и не мигает</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="lg-panel gamedir-bar">
+                    <label class="field-label" for="input-game-dir">Папка игры</label>
+                    <div class="sync-input-row">
+                        <input type="text" id="input-game-dir" class="glass-input" placeholder="D:\Steam\steamapps\common\MewnBase">
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-save-gamedir">
+                            <span>Сохранить</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg-panel terminal">
+                    <div class="terminal-head">
+                        <span>Вывод лаунчера</span>
+                        <label class="autoscroll-label">
+                            <input type="checkbox" id="toggle-autoscroll" checked>
+                            Автопрокрутка
+                        </label>
+                    </div>
+                    <div class="terminal-body" id="log-container"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+    <script src="script.js"></script>
+</body>
+</html>

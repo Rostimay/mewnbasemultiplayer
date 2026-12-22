@@ -1,0 +1,163 @@
+{
+  "upgrades": [
+    {
+      "id": "construction",
+      "cost": 5,
+      "preReqTech": []
+    },
+    {
+      "id": "tools",
+      "cost": 5,
+      "preReqTech": []
+    },
+    {
+      "id": "storage",
+      "cost": 5,
+      "preReqTech": [
+        "construction"
+      ]
+    },
+    {
+      "id": "flooring",
+      "cost": 5,
+      "preReqTech": [
+        "construction"
+      ]
+    },
+    {
+      "id": "food",
+      "cost": 5,
+      "preReqTech": []
+    },
+    {
+      "id": "food2",
+      "cost": 10,
+      "preReqTech": [
+        "food",
+        "storage"
+      ]
+    },
+    {
+      "id": "power",
+      "cost": 10,
+      "preReqTech": [
+        "construction"
+      ]
+    },
+    {
+      "id": "chemistry",
+      "cost": 5,
+      "preReqTech": [
+        "power"
+      ]
+    },
+    {
+      "id": "batteries",
+      "cost": 10,
+      "preReqTech": [
+        "chemistry"
+      ]
+    },
+    {
+      "id": "power3",
+      "cost": 15,
+      "preReqTech": [
+        "batteries"
+      ]
+    },
+    {
+      "id": "nav",
+      "cost": 10,
+      "preReqTech": [
+        "construction"
+      ]
+    },
+    {
+      "id": "transportation",
+      "cost": 10,
+      "preReqTech": [
+        "construction",
+        "batteries"
+      ]
+    },
+    {
+      "id": "recycling",
+      "cost": 5,
+      "preReqTech": [
+        "construction"
+      ]
+    },
+    {
+      "id": "advancedModules",
+      "cost": 15,
+      "preReqTech": [
+        "construction",
+        "power"
+      ]
+    },
+    {
+      "id": "crystalTech",
+      "cost": 15,
+      "preReqTech": [
+        "advancedModules"
+      ]
+    },
+    {
+      "id": "dozer",
+      "cost": 1,
+      "preReqTech": [
+        "transportation",
+        "crystalTech"
+      ]
+    },
+    {
+      "id": "rocketry",
+      "cost": 20,
+      "preReqTech": [
+        "crystalTech",
+        "nav"
+      ]
+    },
+    {
+      "id": "suit",
+      "cost": 20,
+      "preReqTech": [],
+      "suitLevel": 1
+    },
+    {
+      "id": "suit3",
+      "cost": 30,
+      "preReqTech": [
+        "suit"
+      ],
+      "suitLevel": 2
+    },
+    {
+      "id": "suit4",
+      "cost": 60,
+      "preReqTech": [
+        "suit3",
+        "rocketry"
+      ],
+      "suitLevel": 3
+    },
+    {
+      "id": "lessLeaks",
+      "cost": 15,
+      "preReqTech": [
+        "advancedModules",
+        "chemistry"
+      ],
+      "baseUpgrade": "true"
+    },
+    {
+      "id": "saveWater",
+      "cost": 15,
+      "preReqTech": [
+        "advancedModules",
+        "food2"
+      ],
+      "baseUpgrade": "true"
+    }
+  ]
+}
