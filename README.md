@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix34`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix35`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix34 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix35 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -58,6 +58,7 @@
 - **fix32:** Стройка зданий (`ProtoBase.java`, включая 3×3 `LaunchPad`) теперь ждёт, пока **все** игроки (и локальный, и удалённые через `getRemotePlayers()`) сойдут со всех клеток фундамента — постройка больше не завершается у одного игрока, пока на ней стоит второй. Активирована реальная отправка `CRAFTER_STATE` в `ItemCrafter.java` (заменена последняя мёртвая проверка `MoonBase.isMultiplayer` на `gameScreen.isMultiplayerSession()` + добавлен `ensureChunkLoadedForNetwork` в `applyNetworkState`) — теперь сборка **ракеты** (`RocketCrafter`), плавильни, химлабы, верстаки и крафт-боты реально синхронизируются по сети.
 - **fix33:** Исправлена «залипающая» синяя маска удушья на лице персонажа (`player/suffocate`, цвет `#0092ffc8` на Spine-треке `9`): в `PlayerAnimController.java` добавлены `forceClearSuffocate()` и `ensureNotSuffocating()`, а в `PlayerStatus.java` при респавне и при любом `air > 0` этот слот гарантированно сбрасывается (даже если `SuffocationStatusEffect` уже был удалён).
 - **fix34:** Исправлена критическая причина полного отсутствия `BASE_RES_SYNC` (кислород, энергия, вода, топливо): `World.update()` и `MultiplayerNetworkHelper.broadcastBaseResources()` проверяли `gameScreen.client instanceof Server`, что при встроенном хосте всегда `false` (`gameScreen.client == null`). Теперь `broadcastBaseResources()` разрешает `Server.getActiveServer() != null`, а `Server.java` сам рассылает `BASE_RES_SYNC` каждые `180 мс` (или мгновенно при `mpBaseResDirty`). Также добавлена 20 Гц синхронизация `VEH_STATE` для припаркованных машин, когда их толкают или таранят (`linearVelocity.len2() > 0.0005f`).
+- **fix35:** Хотфикс вылета при посадке в багги/танк (`IllegalAccessError: Buggie tried to access private method Vehicle.isLocalPlayerInside()`): в `Vehicle.java` возвращены все правки `fix25` (`public boolean isLocalPlayerInside()` и раздельное звуковое сопровождение) вместе с `fix31` (`hasFreeSeat()` только на 1 место).
 
 ## Как публиковать новые обновления
 
