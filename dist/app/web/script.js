@@ -63,6 +63,7 @@ let currentSettings = {
     backup_interval_min: 5,
     max_backups_per_world: 20,
     use_agent: false,
+    vehicle_push_enabled: true,
 };
 let cachedWorlds = [];
 let cachedBackups = [];
@@ -190,6 +191,10 @@ function syncSettingsUI() {
     const borderlessToggle = $("toggle-borderless");
     if (borderlessToggle) {
         borderlessToggle.checked = currentSettings.borderless_fullscreen !== false;
+    }
+    const vpushToggle = $("toggle-vehicle-push");
+    if (vpushToggle) {
+        vpushToggle.checked = currentSettings.vehicle_push_enabled !== false;
     }
     $("select-interval").value = String(currentSettings.backup_interval_min || 5);
     $("select-max-backups").value = String(currentSettings.max_backups_per_world || 20);
@@ -500,6 +505,12 @@ function bindEvents() {
             saveSettings({ borderless_fullscreen: e.target.checked });
         });
     }
+    const vpushToggle = $("toggle-vehicle-push");
+    if (vpushToggle) {
+        vpushToggle.addEventListener("change", (e) => {
+            saveSettings({ vehicle_push_enabled: e.target.checked });
+        });
+    }
     $("select-interval").addEventListener("change", (e) => {
         saveSettings({ backup_interval_min: Number(e.target.value) });
     });
@@ -514,6 +525,7 @@ function bindEvents() {
             difficulty: currentSettings.difficulty,
             hardcore: currentSettings.hardcore,
             use_agent: false,
+    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить", "error");
@@ -529,6 +541,7 @@ function bindEvents() {
             difficulty: "easy",
             hardcore: currentSettings.hardcore,
             use_agent: false,
+    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить ваниллу", "error");
@@ -544,6 +557,7 @@ function bindEvents() {
             difficulty: currentSettings.difficulty,
             hardcore: currentSettings.hardcore,
             use_agent: false,
+    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить COOP", "error");
@@ -559,6 +573,7 @@ function bindEvents() {
             difficulty: "easy",
             hardcore: false,
             use_agent: false,
+    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить COOP (Ванилла)", "error");
