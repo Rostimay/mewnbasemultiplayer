@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix37`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix38`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix37 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix38 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -61,6 +61,7 @@
 - **fix35:** Хотфикс вылета при посадке в багги/танк (`IllegalAccessError: Buggie tried to access private method Vehicle.isLocalPlayerInside()`): в `Vehicle.java` возвращены все правки `fix25` (`public boolean isLocalPlayerInside()` и раздельное звуковое сопровождение) вместе с `fix31` (`hasFreeSeat()` только на 1 место).
 - **fix36:** Исправлен **полный рассинхрон транспорта** (`VEH_STATE`, `VEH_OCCUPY`, `VEH_META`, `VEH_INV_SYNC`, `VEH_LOCK`, `VEH_SPAWN`): при загрузке мира `GameLoader` выдавал обычным объектам пересекающиеся ID (`0..202`), из-за чего `World.getEntityById()` возвращал не-машину и отбрасывал пакеты для багги `182`/`185`/`186`; теперь `Server` и `MultiplayerNetworkHelper` ищут технику через `findVehicleById` по `entityList` с проверкой `instanceof Vehicle`. Также исправлен `NullPointerException` в `MultiplayerNetworkHelper.broadcastBaseResources()` на хосте (использовался прямой каст `gameScreen.client` вместо fallback на `Server.getActiveServer()`).
 - **fix37:** Исправлено отсутствие **электричества на базе у клиента без батареи** (или при разряженной батарее): раньше `handleBaseResSync()` проверял только `bg.getTotalPowerStored() > 0.1f` и каждые `180 мс` выключал питание всем модулям клиента, даже когда у хоста работал заправленный генератор. Теперь хост отправляет авторитетные флаги каждого модуля (`hasAir`/`hasPower` битовой маской `,s,`) в `BASE_RES_SYNC`, клиент применяет их напрямую, а `BaseGroup.update()` не перезаписывает их локальной догадкой, пока приходят свежие пакеты (`lastNetStateSyncMs`).
+- **fix38:** Блокировка **стартовой площадки и ракеты**, пока внутри сидит другой игрок (или идёт отсчёт / взлёт / посадка): запрещены открытие меню `LaunchPadMenu`, заправка, слив топлива, разборка ракеты и повторная посадка второго игрока. Если меню было открыто у второго игрока в момент посадки первого — оно автоматически закрывается; при отмене (`CANCEL`), завершении посадки (`LAND_DONE`), разборке или отключении игрока блокировка автоматически снимается.
 
 ## Как публиковать новые обновления
 
