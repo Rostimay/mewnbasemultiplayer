@@ -193,8 +193,13 @@ function syncSettingsUI() {
         borderlessToggle.checked = currentSettings.borderless_fullscreen !== false;
     }
     const vpushToggle = $("toggle-vehicle-push");
+    const vpushToggle2 = $("toggle-vehicle-push-2");
+    const vpushVal = currentSettings.vehicle_push_enabled !== false;
     if (vpushToggle) {
-        vpushToggle.checked = currentSettings.vehicle_push_enabled !== false;
+        vpushToggle.checked = vpushVal;
+    }
+    if (vpushToggle2) {
+        vpushToggle2.checked = vpushVal;
     }
     $("select-interval").value = String(currentSettings.backup_interval_min || 5);
     $("select-max-backups").value = String(currentSettings.max_backups_per_world || 20);
@@ -506,10 +511,18 @@ function bindEvents() {
         });
     }
     const vpushToggle = $("toggle-vehicle-push");
+    const vpushToggle2 = $("toggle-vehicle-push-2");
+    const onVpushChange = (e) => {
+        const val = e.target.checked;
+        if (vpushToggle) vpushToggle.checked = val;
+        if (vpushToggle2) vpushToggle2.checked = val;
+        saveSettings({ vehicle_push_enabled: val });
+    };
     if (vpushToggle) {
-        vpushToggle.addEventListener("change", (e) => {
-            saveSettings({ vehicle_push_enabled: e.target.checked });
-        });
+        vpushToggle.addEventListener("change", onVpushChange);
+    }
+    if (vpushToggle2) {
+        vpushToggle2.addEventListener("change", onVpushChange);
     }
     $("select-interval").addEventListener("change", (e) => {
         saveSettings({ backup_interval_min: Number(e.target.value) });
