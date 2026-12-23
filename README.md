@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix45`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix46`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix45 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix46 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -69,6 +69,7 @@
 - **fix43:** (1) **Критический фикс удаления предметов у клиента** — в `Client.isReliableType()` добавлены 8 типов из `fix42` (`STORAGE_GRANT`, `TILE_COLOR`, `VEH_PAINT`, `VEH_DESTROY`, `BASE_TAKE`, `BASE_PUT`, `VEH_TAKE`, `VEH_PUT`), плюс защитный `stripSeqPrefix()` в `MultiplayerNetworkHelper` (раньше клиент не снимал префикс `SEQ:<n>:` и тихо терял выданные хостом предметы); (2) **Фикс вылета при столкновении машины со зданиями/ракетной станцией** (`Vehicle.endCrash`: `BaseModule.damage()` перенесён в `Gdx.app.postRunnable` и выполняется только на хосте); (3) **Выровнена сила толкания машин** между хостом и клиентом; (4) **Переключатель толкания машин продублирован** в разделе настроек под «Без рамок» (`toggle-vehicle-push-2`, синхронизирован с вкладкой COOP).
 - **fix44:** (1) **Полная синхронизация протечек кислорода и аварий базы (`BASE_DISASTER`)** — таймер аварий `BaseDisasterTimer` теперь работает только на хосте, запуск и починка протечек/аварий синхронизируются мгновенно между всеми игроками (`BaseModule.triggerDisaster` / `BaseDisaster.fix` + защита от эха `suppressDisasterNetSync`), а расход кислорода `AirLeak.update()` считается только на хосте (одна пробоина всегда тратит ровно 1× O₂ независимо от числа игроков); (2) **Мгновенное обновление индикатора цвета** внутри открытого окна хранилища (`StorageUI.refreshIfActive()` теперь вызывает `updateColorSwatch()`).
 - **fix45:** (1) **Сохранение IP и порта сервера внутри игры** (`MultiplayerConfigMenu` хранит `last_ip` и `last_port` в `Gdx.app.getPreferences("mewnbase_mp_client")` — сохраняется индивидуально для каждого игрока даже после перезаходов и обновлений лаунчера); (2) **Фикс «тарахтения» биогенераторов у клиента** (`handleBaseResSync` больше не перезаписывает `hasPower` у `Generator`, а `Generator.updateVolume()` вызывает `pause()`/`resume()` только при смене состояния, плюс запускает анимацию работы при включении).
+- **fix46:** (1) **Убраны зависающие красные полоски строительства/сноса** — в `ProtoBase.destroy()` и `BaseModule.destroy()` добавлено принудительное удаление `TileProgressBar` (и `proxySpineActors`), чтобы при удалении построек по сети (`TILE_REMOVE`) на экране друга не оставались висеть пустые полоски; (2) **Верстаки теперь раздельные у каждого игрока** — `ItemCrafter.isPersonalWorkbench()` отключает сетевую синхронизацию для `CraftingStation`, `WorkbenchHabitat`, `AdvancedFabricator`, `ConstructionYard`, `ChemistryLab` и `Kitchen` (плавильни, гараж, ракетная площадка и теплицы по-прежнему синхронизируются).
 
 ## Как публиковать новые обновления
 
