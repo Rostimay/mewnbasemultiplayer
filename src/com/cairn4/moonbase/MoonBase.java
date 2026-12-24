@@ -19,7 +19,17 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.codedisaster.steamworks.SteamAPI;
+import com.codedisaster.steamworks.SteamFriends;
+import com.codedisaster.steamworks.SteamFriendsCallback;
+import com.codedisaster.steamworks.SteamID;
+import com.codedisaster.steamworks.SteamResult;
+import com.badlogic.gdx.Preferences;
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.cairn4.moonbase.AchievementAdapter;
 import com.cairn4.moonbase.AssetManagerSingleton;
@@ -87,8 +97,10 @@ implements Telegraph {
     public static String multiplayerHost = "127.0.0.1";
     public static int multiplayerPort = 7777;
     // multiplayer nickname (set via menu or console)
-    public static String multiplayerNick = System.getProperty("user.name", "Player");
+    public static String multiplayerNick = resolveDefaultNick();
     public static String multiplayerPassword = "";
+    public static int multiplayerFaceOption = -1;
+    public static String multiplayerSuitColor = "";
     public static String coreFolder = "";
     public static boolean encodedSaves = false;
     public static boolean INSTANT_RUN = false;
@@ -137,8 +149,173 @@ implements Telegraph {
     private static Cursor cursorNormal;
     private static Cursor cursorInteract;
     private static Cursor cursorHidden;
+    private static Texture cursorNormalTex;
+    private static Texture cursorInteractTex;
+    private SpriteBatch cursorBatch;
     private static Boolean cursorState;
     private static Boolean cursorVisible;
+
+    private static String sanitizeNick(String s) {
+        if (s == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); ++i) {
+            char c = s.charAt(i);
+            if ((c >= 32 && c <= 126) || (c >= 1024 && c <= 1279) || (c >= 192 && c <= 255)) {
+                sb.append(c);
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    public static String resolveDefaultNick() {
+        try {
+            String prop = sanitizeNick(System.getProperty("mewnbase.steamNick"));
+            if (prop.length() > 0) {
+                return prop;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            if (SteamAPI.isSteamRunning()) {
+                SteamFriends sf = new SteamFriends(new SteamFriendsCallback() {
+                    @Override public void onSetPersonaNameResponse(boolean success, boolean localSuccess, SteamResult result) {}
+                    @Override public void onPersonaStateChange(SteamID steamID, SteamFriends.PersonaChange change) {}
+                    @Override public void onGameOverlayActivated(boolean active) {}
+                    @Override public void onGameLobbyJoinRequested(SteamID steamIDLobby, SteamID steamIDFriend) {}
+                    @Override public void onAvatarImageLoaded(SteamID steamID, int image, int width, int height) {}
+                    @Override public void onFriendRichPresenceUpdate(SteamID steamIDFriend, int appID) {}
+                    @Override public void onGameRichPresenceJoinRequested(SteamID steamIDFriend, String connect) {}
+                    @Override public void onGameServerChangeRequested(String server, String password) {}
+                });
+                try {
+                    String persona = sanitizeNick(sf.getPersonaName());
+                    if (persona.length() > 0) {
+                        return persona;
+                    }
+                } catch (Throwable ignored) {
+                } finally {
+                    try { sf.dispose(); } catch (Throwable ignored) {}
+                }
+            }
+        } catch (Throwable ignored) {}
+        try {
+            String[] vdfPaths = new String[] {
+                "../../config/loginusers.vdf",
+                "../../../config/loginusers.vdf",
+                "D:\\Steam\\config\\loginusers.vdf",
+                "C:\\Program Files (x86)\\Steam\\config\\loginusers.vdf",
+                "C:\\Program Files\\Steam\\config\\loginusers.vdf"
+            };
+            for (String p : vdfPaths) {
+                File f = new File(p);
+                if (!f.exists() || !f.isFile()) continue;
+                String nick = sanitizeNick(readSteamPersonaFromVdf(f));
+                if (nick.length() > 0) {
+                    return nick;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return System.getProperty("user.name", "Player");
+    }
+
+    private static String readSteamPersonaFromVdf(File f) {
+        BufferedReader br = null;
+        try {
+            br = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"));
+            String line;
+            String firstPersona = null;
+            String curPersona = null;
+            boolean isMostRecent = false;
+            int depth = 0;
+            while ((line = br.readLine()) != null) {
+                String t = line.trim();
+                if (t.equals("{")) {
+                    ++depth;
+                    if (depth == 2) {
+                        curPersona = null;
+                        isMostRecent = false;
+                    }
+                } else if (t.equals("}")) {
+                    if (depth == 2) {
+                        if (curPersona != null && curPersona.length() > 0) {
+                            if (isMostRecent) {
+                                return curPersona;
+                            }
+                            if (firstPersona == null) {
+                                firstPersona = curPersona;
+                            }
+                        }
+                        curPersona = null;
+                        isMostRecent = false;
+                    }
+                    if (depth > 0) {
+                        --depth;
+                    }
+                } else if (depth == 2) {
+                    if (t.startsWith("\"PersonaName\"")) {
+                        String v = extractSecondVdfQuoted(t);
+                        if (v != null && v.length() > 0) {
+                            curPersona = v;
+                        }
+                    } else if (t.startsWith("\"MostRecent\"")) {
+                        String v = extractSecondVdfQuoted(t);
+                        if ("1".equals(v)) {
+                            isMostRecent = true;
+                        }
+                    }
+                }
+            }
+            return firstPersona;
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (br != null) {
+                try { br.close(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private static String extractSecondVdfQuoted(String line) {
+        int q1 = line.indexOf('"');
+        if (q1 < 0) return null;
+        int q2 = line.indexOf('"', q1 + 1);
+        if (q2 < 0) return null;
+        int q3 = line.indexOf('"', q2 + 1);
+        if (q3 < 0) return null;
+        int q4 = line.lastIndexOf('"');
+        if (q4 <= q3) return null;
+        return line.substring(q3 + 1, q4);
+    }
+
+    public static void loadMultiplayerAppearancePrefs() {
+        try {
+            Preferences prefs = Gdx.app.getPreferences("mewnbase_mp_client");
+            int face = prefs.getInteger("cat_face", -1);
+            String color = prefs.getString("cat_color", "");
+            if (face >= 0 && face <= Player.faceOptions) {
+                multiplayerFaceOption = face;
+            }
+            if (color != null && color.trim().length() > 0) {
+                multiplayerSuitColor = color.trim();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    public static void saveMultiplayerAppearancePrefs(int face, String color) {
+        if (face >= 0 && face <= Player.faceOptions) {
+            multiplayerFaceOption = face;
+        }
+        if (color != null && color.trim().length() > 0) {
+            multiplayerSuitColor = color.trim();
+        }
+        try {
+            Preferences prefs = Gdx.app.getPreferences("mewnbase_mp_client");
+            prefs.putInteger("cat_face", multiplayerFaceOption);
+            prefs.putString("cat_color", multiplayerSuitColor == null ? "" : multiplayerSuitColor);
+            prefs.flush();
+        } catch (Exception ignored) {}
+    }
     public ArrayList<String> saveFilesWithErrors;
     public ArrayList<String> saveFilesThatMightBeFixable;
     private volatile long renderHeartbeatMillis = System.currentTimeMillis();
@@ -445,8 +622,16 @@ implements Telegraph {
         cursorNormal = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-normal.png")), 5, 5);
         cursorInteract = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-gold.png")), 5, 5);
         cursorHidden = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-hidden.png")), 5, 5);
-        cursorState = true;
-        MoonBase.setCursor(false);
+        cursorNormalTex = new Texture(Gdx.files.internal("cursor-normal.png"));
+        cursorNormalTex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        cursorInteractTex = new Texture(Gdx.files.internal("cursor-gold.png"));
+        cursorInteractTex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        this.cursorBatch = new SpriteBatch();
+        cursorState = false;
+        cursorVisible = true;
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
+        }
         Audio.setup(this);
         if (!STEAM_VERSION) {
             UpdateCheck.sendRequest();
@@ -703,26 +888,47 @@ implements Telegraph {
     }
 
     public static void setCursor(boolean interact) {
-        if (cursorVisible.booleanValue()) {
-            if (interact) {
-                if (!cursorState.booleanValue()) {
-                    Gdx.graphics.setCursor(cursorInteract);
-                    cursorState = true;
-                }
-            } else if (cursorState.booleanValue()) {
-                Gdx.graphics.setCursor(cursorNormal);
-                cursorState = false;
-            }
+        if (cursorVisible != null && cursorVisible.booleanValue()) {
+            cursorState = interact;
+        }
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
         }
     }
 
     public static void setCursorVisible(boolean show) {
         cursorVisible = show;
-        if (cursorVisible.booleanValue()) {
-            Gdx.graphics.setCursor(cursorNormal);
-        } else {
+        if (cursorHidden != null) {
             Gdx.graphics.setCursor(cursorHidden);
         }
+    }
+
+    private void renderSoftwareCursor() {
+        if (this.cursorBatch == null || cursorVisible == null || !cursorVisible.booleanValue()) {
+            return;
+        }
+        if (Gdx.input.isCursorCatched()) {
+            return;
+        }
+        Texture tex = (cursorState != null && cursorState.booleanValue()) ? cursorInteractTex : cursorNormalTex;
+        if (tex == null) {
+            return;
+        }
+        int w = Gdx.graphics.getWidth();
+        int h = Gdx.graphics.getHeight();
+        int bw = Gdx.graphics.getBackBufferWidth();
+        int bh = Gdx.graphics.getBackBufferHeight();
+        if (w <= 0 || h <= 0 || bw <= 0 || bh <= 0) {
+            return;
+        }
+        float mx = (float)Gdx.input.getX();
+        float my = (float)(h - Gdx.input.getY());
+        Gdx.gl.glViewport(0, 0, bw, bh);
+        this.cursorBatch.getProjectionMatrix().setToOrtho2D(0.0f, 0.0f, (float)w, (float)h);
+        this.cursorBatch.begin();
+        this.cursorBatch.setColor(Color.WHITE);
+        this.cursorBatch.draw(tex, mx - 5.0f, my - (float)tex.getHeight() + 5.0f);
+        this.cursorBatch.end();
     }
 
     @Override
@@ -734,6 +940,7 @@ implements Telegraph {
         }
         Gdx.gl.glClear(16384);
         super.render();
+        this.renderSoftwareCursor();
         if (com.cairn4.moonbase.debug.FrameDiagnostics.ENABLED) {
             String state = "screen=" + getScreen().getClass().getSimpleName();
             if (getScreen() instanceof com.cairn4.moonbase.ui.GameScreen) {
@@ -756,6 +963,9 @@ implements Telegraph {
                 MoonBase.error("Error switching to full screen mode");
             }
         }
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
+        }
     }
 
     public void toggleFullScreen() {
@@ -775,6 +985,9 @@ implements Telegraph {
             this.setWindowedMode();
         }
         Gdx.graphics.setVSync(SettingsLoader.getInstance().settingsData.VSYNC);
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
+        }
     }
 
     public void toggleFullHd() {
@@ -822,6 +1035,9 @@ implements Telegraph {
         for (Graphics.DisplayMode d : Gdx.graphics.getDisplayModes()) {
             MoonBase.debug(" - mode: " + d.toString());
         }
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
+        }
     }
 
     public void setWindowedMode() {
@@ -829,6 +1045,9 @@ implements Telegraph {
         Gdx.graphics.setWindowedMode(SCREEN_WIDTH, SCREEN_HEIGHT);
         SettingsLoader.getInstance().settingsData.FULL_SCREEN = false;
         SettingsLoader.getInstance().save();
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
+        }
     }
 
     public static float GET_SCREENSIZE_MULTIPLIER() {
@@ -863,6 +1082,24 @@ implements Telegraph {
             com.cairn4.moonbase.Server s = com.cairn4.moonbase.Server.getActiveServer();
             if (s != null) {
                 s.stop();
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (this.cursorBatch != null) {
+                this.cursorBatch.dispose();
+                this.cursorBatch = null;
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (cursorNormalTex != null) {
+                cursorNormalTex.dispose();
+                cursorNormalTex = null;
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (cursorInteractTex != null) {
+                cursorInteractTex.dispose();
+                cursorInteractTex = null;
             }
         } catch (Exception ignored) {}
         AssetManagerSingleton.getInstance().clear();
