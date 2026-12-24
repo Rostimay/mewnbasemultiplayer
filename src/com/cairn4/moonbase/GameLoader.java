@@ -336,15 +336,35 @@ public class GameLoader {
                     m.planetType = currentPd.planetType;
                 }
             }
+            try {
+                if (gsd.dayCycleModes != null && gsd.dayCycleModes.length() > 0) {
+                    m.dayCycleMode = Mission.dayCycleModes.valueOf(gsd.dayCycleModes);
+                } else {
+                    m.dayCycleMode = Mission.dayCycleModes.defaultDay;
+                }
+            }
+            catch (Exception e) {
+                m.dayCycleMode = Mission.dayCycleModes.defaultDay;
+            }
+            try {
+                if (gsd.weatherMode != null && gsd.weatherMode.length() > 0) {
+                    m.weatherMode = Mission.weatherModes.valueOf(gsd.weatherMode);
+                } else {
+                    m.weatherMode = Mission.weatherModes.normal;
+                }
+            }
+            catch (Exception e) {
+                m.weatherMode = Mission.weatherModes.normal;
+            }
             PlanetGenConfig planetGen = GameLoader.loadOrCreatePlanetGenConfig(MoonBase.currentSaveFolder, m.planetId, m);
             if (planetGen != null) {
                 if (planetGen.planetType != null && planetGen.planetType.length() > 0) {
                     m.planetType = planetGen.planetType;
                 }
-                if (planetGen.dayCycleMode != null && planetGen.dayCycleMode.length() > 0) {
+                if (m.dayCycleMode == null && planetGen.dayCycleMode != null && planetGen.dayCycleMode.length() > 0) {
                     try { m.dayCycleMode = Mission.dayCycleModes.valueOf(planetGen.dayCycleMode); } catch (Exception ignored) {}
                 }
-                if (planetGen.weatherMode != null && planetGen.weatherMode.length() > 0) {
+                if (m.weatherMode == null && planetGen.weatherMode != null && planetGen.weatherMode.length() > 0) {
                     try { m.weatherMode = Mission.weatherModes.valueOf(planetGen.weatherMode); } catch (Exception ignored) {}
                 }
                 if (planetGen.missionDayLength > 0) {
@@ -357,12 +377,7 @@ public class GameLoader {
             m.missionCompleteReady = gsd.missionCompleteReady;
             m.missionComplete = gsd.missionComplete;
             world.gameScreen.game.setMission(m);
-            try {
-                if (m.dayCycleMode == null) {
-                    m.dayCycleMode = Mission.dayCycleModes.valueOf(gsd.dayCycleModes);
-                }
-            }
-            catch (Exception e) {
+            if (m.dayCycleMode == null) {
                 m.dayCycleMode = Mission.dayCycleModes.defaultDay;
             }
             try {

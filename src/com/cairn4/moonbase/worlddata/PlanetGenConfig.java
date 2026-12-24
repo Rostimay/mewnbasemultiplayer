@@ -39,8 +39,8 @@ public class PlanetGenConfig {
         PlanetGenConfig c = new PlanetGenConfig();
         c.seed = MathUtils.random(10000);
         c.planetType = (m != null && m.planetType != null) ? m.planetType : "default";
-        c.dayCycleMode = pickDayCycleMode();
-        c.weatherMode = pickWeatherMode();
+        c.dayCycleMode = (m != null && m.dayCycleMode != null) ? m.dayCycleMode.toString() : Mission.dayCycleModes.defaultDay.toString();
+        c.weatherMode = (m != null && m.weatherMode != null) ? m.weatherMode.toString() : Mission.weatherModes.normal.toString();
         c.missionDayLength = MathUtils.random(25, 40);
 
         c.altitudeNoise = MathUtils.random(0.012f, 0.018f);
@@ -69,11 +69,7 @@ public class PlanetGenConfig {
     }
 
     private static String pickDayCycleMode() {
-        int r = MathUtils.random(99);
-        if (r < 60) return Mission.dayCycleModes.defaultDay.toString();
-        if (r < 80) return Mission.dayCycleModes.longNight.toString();
-        if (r < 90) return Mission.dayCycleModes.onlyNight.toString();
-        return Mission.dayCycleModes.onlyDay.toString();
+        return Mission.dayCycleModes.defaultDay.toString();
     }
 
     private static String pickWeatherMode() {
