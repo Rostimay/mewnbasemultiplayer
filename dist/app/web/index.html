@@ -260,6 +260,39 @@
                 </div>
 
                 <div class="lg-panel gamedir-bar">
+                    <label class="field-label" for="input-log-host-ip">Отправка и приём логов (порт 7778)</label>
+                    <div class="sync-input-row">
+                        <input type="text" id="input-log-host-ip" class="glass-input" placeholder="26.x.x.x — IP хоста из Radmin VPN">
+                        <button class="btn btn-primary btn-sm glass-track" id="btn-send-logs">
+                            <span>Отправить логи хосту</span>
+                        </button>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+                        <label class="sync-toggle">
+                            <input type="checkbox" id="toggle-auto-send-logs" checked>
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                            <span class="toggle-info">
+                                <strong>Авто-отправка логов хосту после вылета / выхода</strong>
+                                <small>Если указан IP хоста (или сохранён в игре), лог улетит хосту автоматически</small>
+                            </span>
+                        </label>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                            <label class="sync-toggle" style="flex: 1;">
+                                <input type="checkbox" id="toggle-receive-friend-logs" checked>
+                                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                                <span class="toggle-info">
+                                    <strong>Принимать логи от друзей (порт 7778)</strong>
+                                    <small>Сохраняются в <code>app/friend_logs/</code> для быстрой проверки</small>
+                                </span>
+                            </label>
+                            <button class="btn btn-glass btn-sm glass-track" id="btn-open-friend-logs">
+                                <span id="btn-open-friend-logs-text">Логи друзей (0)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg-panel gamedir-bar">
                     <label class="field-label" for="input-game-dir">Папка игры</label>
                     <div class="sync-input-row">
                         <input type="text" id="input-game-dir" class="glass-input" placeholder="D:\Steam\steamapps\common\MewnBase">

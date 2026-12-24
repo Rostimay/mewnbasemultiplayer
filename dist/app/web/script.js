@@ -194,12 +194,24 @@ function syncSettingsUI() {
     }
     const vpushToggle = $("toggle-vehicle-push");
     const vpushToggle2 = $("toggle-vehicle-push-2");
-    const vpushVal = currentSettings.vehicle_push_enabled !== false;
+    const vpushVal = Boolean(currentSettings.vehicle_push_enabled);
     if (vpushToggle) {
         vpushToggle.checked = vpushVal;
     }
     if (vpushToggle2) {
         vpushToggle2.checked = vpushVal;
+    }
+    const autoSendToggle = $("toggle-auto-send-logs");
+    if (autoSendToggle) {
+        autoSendToggle.checked = currentSettings.auto_send_logs !== false;
+    }
+    const recvLogsToggle = $("toggle-receive-friend-logs");
+    if (recvLogsToggle) {
+        recvLogsToggle.checked = currentSettings.receive_friend_logs !== false;
+    }
+    const logHostInput = $("input-log-host-ip");
+    if (logHostInput && document.activeElement !== logHostInput && currentSettings.log_host_ip) {
+        logHostInput.value = currentSettings.log_host_ip;
     }
     $("select-interval").value = String(currentSettings.backup_interval_min || 5);
     $("select-max-backups").value = String(currentSettings.max_backups_per_world || 20);
@@ -318,6 +330,17 @@ async function pollState() {
         const dirInput = $("input-game-dir");
         if (dirInput && document.activeElement !== dirInput && state.game_dir) {
             dirInput.value = state.game_dir;
+        }
+
+        const logHostInput = $("input-log-host-ip");
+        if (logHostInput && document.activeElement !== logHostInput && !logHostInput.value) {
+            const fallbackIp = (state.settings && state.settings.log_host_ip) || state.detected_host_ip || "";
+            if (fallbackIp) logHostInput.value = fallbackIp;
+        }
+
+        const friendLogsBtnText = $("btn-open-friend-logs-text");
+        if (friendLogsBtnText) {
+            friendLogsBtnText.textContent = `Логи друзей (${Number(state.friend_logs_count || 0)})`;
         }
 
         const ghBadge = $("github-repo-badge");
@@ -538,7 +561,6 @@ function bindEvents() {
             difficulty: currentSettings.difficulty,
             hardcore: currentSettings.hardcore,
             use_agent: false,
-    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить", "error");
@@ -554,7 +576,6 @@ function bindEvents() {
             difficulty: "easy",
             hardcore: currentSettings.hardcore,
             use_agent: false,
-    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить ваниллу", "error");
@@ -570,7 +591,6 @@ function bindEvents() {
             difficulty: currentSettings.difficulty,
             hardcore: currentSettings.hardcore,
             use_agent: false,
-    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить COOP", "error");
@@ -586,7 +606,6 @@ function bindEvents() {
             difficulty: "easy",
             hardcore: false,
             use_agent: false,
-    vehicle_push_enabled: true,
         });
         if (!ok) {
             showToast(data.error || "Не удалось запустить COOP (Ванилла)", "error");
@@ -660,6 +679,55 @@ function bindEvents() {
             showToast(data.error || "Неверный путь к игре", "error");
         }
     });
+
+    const autoSendToggle = $("toggle-auto-send-logs");
+    if (autoSendToggle) {
+        autoSendToggle.addEventListener("change", (e) => {
+            saveSettings({ auto_send_logs: e.target.checked });
+        });
+    }
+    const recvLogsToggle = $("toggle-receive-friend-logs");
+    if (recvLogsToggle) {
+        recvLogsToggle.addEventListener("change", (e) => {
+            saveSettings({ receive_friend_logs: e.target.checked });
+        });
+    }
+    const logHostInput = $("input-log-host-ip");
+    if (logHostInput) {
+        logHostInput.addEventListener("blur", () => {
+            saveSettings({ log_host_ip: (logHostInput.value || "").trim() });
+        });
+    }
+    const openFriendLogsBtn = $("btn-open-friend-logs");
+    if (openFriendLogsBtn) {
+        openFriendLogsBtn.addEventListener("click", () => {
+            apiPost("/api/open-folder", { target: "friend_logs" });
+        });
+    }
+    const sendLogsBtn = $("btn-send-logs");
+    if (sendLogsBtn) {
+        sendLogsBtn.addEventListener("click", async () => {
+            const hostIp = ($("input-log-host-ip")?.value || "").trim();
+            await saveSettings({ log_host_ip: hostIp });
+            sendLogsBtn.disabled = true;
+            const span = sendLogsBtn.querySelector("span");
+            if (span) span.textContent = "Отправка…";
+            try {
+                const { ok, data } = await apiPost("/api/logs/send", { host_ip: hostIp });
+                if (ok && data.ok) {
+                    showToast(`Логи отправлены хосту (${data.filename || "OK"})`, "success");
+                } else {
+                    showToast(data.error || "Не удалось отправить логи", "error");
+                }
+            } catch {
+                showToast("Ошибка связи с лаунчером", "error");
+            } finally {
+                sendLogsBtn.disabled = false;
+                if (span) span.textContent = "Отправить логи хосту";
+                pollState();
+            }
+        });
+    }
 }
 
 document.addEventListener("DOMContentLoaded", () => {

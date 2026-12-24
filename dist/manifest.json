@@ -1,29 +1,37 @@
 {
-  "version": "v1.0.4-fix63 (1.0.2)",
-  "coop_version": "v1.0.4-fix63 (1.0.2)",
+  "version": "v1.0.4-fix64 (1.0.2)",
+  "coop_version": "v1.0.4-fix64 (1.0.2)",
   "files": {
     "MewnBase Launcher.exe": {
-      "sha256": "5ebea19f996c46b54bbb661d50f2d86c0cdc4250347e5e558b13f93f3c317f4a",
-      "size": 9027402
+      "sha256": "8495c3acaa7dab11f40161a42fb41f4ea3870e134088ff0a301f161f3d25618b",
+      "size": 9062291
+    },
+    "app/MewnLauncher_App.py": {
+      "sha256": "68c21f5b3a11bcd7cb9a5d9ddb592c62502f25c6a03d2a3ca309540d5e081e1e",
+      "size": 33144
     },
     "app/icon.ico": {
       "sha256": "55e7d47c54809851d2a99e0d15f39fc10cdd4a6783a1ebc548e7652c9d1d510e",
       "size": 156720
     },
     "app/mewn_config.py": {
-      "sha256": "1713c104c4f009f98ddb3b7fb99356b67487df0e3f8239c6d427899b7a211d8c",
+      "sha256": "43f4f33d0426eace50a218eb7fe4bf5980e557e02812fa150b3a1d719ebdf83a",
       "size": 6079
     },
     "app/mewn_launcher_core.py": {
-      "sha256": "354223a1a0dd58441e2bb1ccc36ae346e44da223fdc5d4c9bb235b0ccd687a70",
-      "size": 32194
+      "sha256": "eb6d4bb8d199934509309a2d0f2f0c552b19baf92f164bcb83459334803fc70e",
+      "size": 32278
+    },
+    "app/mewn_logs.py": {
+      "sha256": "778aa702785218204b0e0c5d4156489d48ebb63c222f30fc3b956a64e565360c",
+      "size": 15803
     },
     "app/patches/MewnBaseMP-v1.0.4-1.0.2.zip": {
-      "sha256": "1c85201c1aec16a21b9c51b975283e182250636d04c160c5f8f128d173326cd6",
+      "sha256": "f685db4d8e81c1e68ee2cc4d48403dd046cc5d2abcc0ca8851cd0610d27477df",
       "size": 1055263
     },
     "app/patches/coop_version.txt": {
-      "sha256": "f304afe6ee2bd6da6041a96ae571e0e8940c3b72b394a81e6eacc9c550ce030e",
+      "sha256": "6c5e3815e9061f9566b1d4ca107f9372cf93decea550079b996bf9a26ab2252a",
       "size": 21
     },
     "app/web/icon.png": {
@@ -31,12 +39,12 @@
       "size": 108642
     },
     "app/web/index.html": {
-      "sha256": "df3f7c8c1078ce8784bfef6e26cdd9397848853b98e90ff8882b296264f06cd3",
-      "size": 14993
+      "sha256": "1734ba2b9e1df5260bba6ba8436be36a75e4738b33024c2080a3b5dde986e723",
+      "size": 17515
     },
     "app/web/script.js": {
-      "sha256": "9d5333ed13092d0f742418bc0f4ecc5408ba446d9771805def5230c0c5f67b5d",
-      "size": 25597
+      "sha256": "1a9577ccfa4e4b150580a31b9706423500530abc91261e53d68713291d7d0aea",
+      "size": 28628
     },
     "app/web/style.css": {
       "sha256": "25018fd28bc83742b802c9551fb81440217c55d5a84b5e11326dad5355e209e4",

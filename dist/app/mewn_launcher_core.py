@@ -74,6 +74,9 @@ DEFAULT_LAUNCHER_SETTINGS = {
     "use_agent": False,
     "borderless_fullscreen": True,
     "vehicle_push_enabled": False,
+    "log_host_ip": "",
+    "auto_send_logs": True,
+    "receive_friend_logs": True,
     "update_host": "",
     "game_dir": "",
 }
