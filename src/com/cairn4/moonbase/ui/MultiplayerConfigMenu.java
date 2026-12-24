@@ -25,6 +25,7 @@ public class MultiplayerConfigMenu extends Menu {
     private TextButton connectButton;
     private TextButton browseButton;
     private Label targetLabel;
+    private Label nickErrorLabel;
     private ScrollPane scroller;
     private Table lanSection;
     private Table onlineSection;
@@ -79,9 +80,19 @@ public class MultiplayerConfigMenu extends Menu {
 
         Label.LabelStyle labelStyle = new Label.LabelStyle(uiFont, Color.WHITE);
 
-        this.ipField = new TextField("127.0.0.1", textFieldStyle);
-        this.portField = new TextField("7777", textFieldStyle);
-        this.nickField = new TextField(System.getProperty("user.name", "Player"), textFieldStyle);
+        com.cairn4.moonbase.MoonBase.loadMultiplayerAppearancePrefs();
+        com.badlogic.gdx.Preferences prefs = Gdx.app.getPreferences("mewnbase_mp_client");
+        String savedIp = prefs.getString("last_ip", "127.0.0.1");
+        String savedPort = prefs.getString("last_port", "7777");
+        String savedNick = prefs.getString("last_nick", "");
+        if (savedIp == null || savedIp.trim().isEmpty()) savedIp = "127.0.0.1";
+        if (savedPort == null || savedPort.trim().isEmpty()) savedPort = "7777";
+        if (savedNick == null) savedNick = "";
+
+        this.ipField = new TextField(savedIp, textFieldStyle);
+        this.portField = new TextField(savedPort, textFieldStyle);
+        this.nickField = new TextField(savedNick, textFieldStyle);
+        this.nickField.setMessageText("Enter nickname...");
         this.passwordField = new TextField("", textFieldStyle);
         this.passwordField.setPasswordMode(true);
         this.passwordField.setPasswordCharacter('*');
@@ -122,6 +133,11 @@ public class MultiplayerConfigMenu extends Menu {
 
         content.add(new Label("Nickname:", labelStyle)).right();
         content.add(this.nickField).width(260.0f).left();
+        content.row();
+        this.nickErrorLabel = new Label("Enter nickname!", new Label.LabelStyle(uiFont, Color.RED));
+        this.nickErrorLabel.setVisible(false);
+        content.add(new Label("", labelStyle));
+        content.add(this.nickErrorLabel).left();
         content.row();
 
         this.lanSection = new Table();
@@ -414,12 +430,36 @@ public class MultiplayerConfigMenu extends Menu {
     }
 
     private void connectWithParams(final String ip, final int port, final String nick, final String password) {
-        Gdx.app.log("MewnBase", "Preparing to connect to " + ip + ":" + port);
+        String cleanNick = nick == null ? "" : nick.trim();
+        if (cleanNick.isEmpty()) {
+            if (this.nickErrorLabel != null) {
+                this.nickErrorLabel.setVisible(true);
+            }
+            if (this.baseScreen != null) {
+                this.baseScreen.menuBackSound();
+            }
+            Gdx.app.log("MewnBase", "Cannot connect: nickname is empty.");
+            return;
+        }
+        if (this.nickErrorLabel != null) {
+            this.nickErrorLabel.setVisible(false);
+        }
+        String cleanIp = ip == null ? "127.0.0.1" : ip.trim();
+        try {
+            com.badlogic.gdx.Preferences prefs = Gdx.app.getPreferences("mewnbase_mp_client");
+            prefs.putString("last_nick", cleanNick);
+            if (!cleanIp.isEmpty()) {
+                prefs.putString("last_ip", cleanIp);
+            }
+            prefs.putString("last_port", Integer.toString(port));
+            prefs.flush();
+        } catch (Exception ignored) {}
+        Gdx.app.log("MewnBase", "Preparing to connect to " + cleanIp + ":" + port + " as " + cleanNick);
 
         com.cairn4.moonbase.MoonBase.isMultiplayer = true;
-        com.cairn4.moonbase.MoonBase.multiplayerHost = ip;
+        com.cairn4.moonbase.MoonBase.multiplayerHost = cleanIp;
         com.cairn4.moonbase.MoonBase.multiplayerPort = port;
-        com.cairn4.moonbase.MoonBase.multiplayerNick = nick;
+        com.cairn4.moonbase.MoonBase.multiplayerNick = cleanNick;
         com.cairn4.moonbase.MoonBase.multiplayerPassword = password == null ? "" : password;
         try { System.setProperty("mewnbase.mp.password", com.cairn4.moonbase.MoonBase.multiplayerPassword); } catch (Exception ignored) {}
         com.cairn4.moonbase.MoonBase.currentSaveFolder = "multiplayer_received";

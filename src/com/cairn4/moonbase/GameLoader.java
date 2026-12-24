@@ -726,63 +726,64 @@ public class GameLoader {
         }
     }
 
+    private static void moveAllFilesSafely(FileHandle srcDir, FileHandle destDir) {
+        if (srcDir == null || destDir == null || !srcDir.exists()) {
+            return;
+        }
+        destDir.mkdirs();
+        FileHandle[] list = srcDir.list();
+        if (list == null) {
+            return;
+        }
+        for (FileHandle f : list) {
+            if (f == null || f.isDirectory() || !f.exists()) {
+                continue;
+            }
+            try {
+                f.moveTo(destDir);
+            } catch (Exception e) {
+                Gdx.app.error("MewnBase", "GameLoader: failed moving " + f.path() + " -> " + destDir.path(), e);
+            }
+        }
+    }
+
     public static void cycleAutoSavesBeforeLoad(String saveFolder, int saveVersion) {
-        FileHandle prevSave1temp;
-        FileHandle prevSave1;
+        FileHandle mainFolder = Gdx.files.local("saves/" + saveFolder);
+        if (!mainFolder.exists()) {
+            return;
+        }
         if (saveVersion == 1) {
             Gdx.app.log("MewnBase", "GameLoader: restoring autosave 1 to main slot.");
-            prevSave1 = Gdx.files.local("saves/" + saveFolder + "/prevSave1");
-            prevSave1temp = Gdx.files.local("saves/" + saveFolder + "/prevSave1temp/");
-            prevSave1.mkdirs();
+            FileHandle prevSave1 = Gdx.files.local("saves/" + saveFolder + "/prevSave1");
+            if (!prevSave1.exists() || !prevSave1.isDirectory()) {
+                return;
+            }
+            FileHandle prevSave1temp = Gdx.files.local("saves/" + saveFolder + "/prevSave1temp");
             prevSave1temp.mkdirs();
-            for (FileHandle f : prevSave1.list()) {
-                f.moveTo(prevSave1temp);
-            }
-            FileHandle gameSave = Gdx.files.local("saves/" + saveFolder + "/gameSave.json");
-            FileHandle worldData = Gdx.files.local("saves/" + saveFolder + "/worldData.json");
-            FileHandle screenshot = Gdx.files.local("saves/" + saveFolder + "/screenshot.png");
-            gameSave.moveTo(prevSave1);
-            worldData.moveTo(prevSave1);
-            screenshot.moveTo(prevSave1);
-            FileHandle mainFolder = Gdx.files.local("saves/" + saveFolder + "/");
-            prevSave1temp = Gdx.files.local("saves/" + saveFolder + "/prevSave1temp");
-            for (FileHandle file : prevSave1temp.list()) {
-                file.moveTo(mainFolder);
-            }
-            prevSave1temp.delete();
+            moveAllFilesSafely(prevSave1, prevSave1temp);
+            moveAllFilesSafely(mainFolder, prevSave1);
+            moveAllFilesSafely(prevSave1temp, mainFolder);
+            try { prevSave1temp.deleteDirectory(); } catch (Exception ignored) {}
         }
         if (saveVersion == 2) {
-            prevSave1 = Gdx.files.local("saves/" + saveFolder + "/prevSave1");
-            prevSave1temp = Gdx.files.local("saves/" + saveFolder + "/prevSave1temp/");
+            Gdx.app.log("MewnBase", "GameLoader: restoring autosave 2 to main slot.");
+            FileHandle prevSave1 = Gdx.files.local("saves/" + saveFolder + "/prevSave1");
+            FileHandle prevSave2 = Gdx.files.local("saves/" + saveFolder + "/prevSave2");
+            if (!prevSave2.exists() || !prevSave2.isDirectory()) {
+                return;
+            }
+            FileHandle prevSave1temp = Gdx.files.local("saves/" + saveFolder + "/prevSave1temp");
+            FileHandle prevSave2temp = Gdx.files.local("saves/" + saveFolder + "/prevSave2temp");
             prevSave1.mkdirs();
             prevSave1temp.mkdirs();
-            for (FileHandle f : prevSave1.list()) {
-                f.moveTo(prevSave1temp);
-            }
-            FileHandle prevSave2 = Gdx.files.local("saves/" + saveFolder + "/prevSave2");
-            FileHandle prevSave2temp = Gdx.files.local("saves/" + saveFolder + "/prevSave2temp/");
-            prevSave2.mkdirs();
             prevSave2temp.mkdirs();
-            for (FileHandle f : prevSave2.list()) {
-                f.moveTo(prevSave2temp);
-            }
-            FileHandle gameSave = Gdx.files.local("saves/" + saveFolder + "/gameSave.json");
-            FileHandle worldData = Gdx.files.local("saves/" + saveFolder + "/worldData.json");
-            FileHandle screenshot = Gdx.files.local("saves/" + saveFolder + "/screenshot.png");
-            gameSave.moveTo(prevSave1);
-            worldData.moveTo(prevSave1);
-            screenshot.moveTo(prevSave1);
-            FileHandle mainFolder = Gdx.files.local("saves/" + saveFolder + "/");
-            prevSave2temp = Gdx.files.local("saves/" + saveFolder + "/prevSave2temp");
-            for (FileHandle file : prevSave2temp.list()) {
-                file.moveTo(mainFolder);
-            }
-            prevSave1temp = Gdx.files.local("saves/" + saveFolder + "/prevSave1temp");
-            for (FileHandle file : prevSave1temp.list()) {
-                file.moveTo(prevSave2);
-            }
-            prevSave1temp.delete();
-            prevSave2temp.delete();
+            moveAllFilesSafely(prevSave1, prevSave1temp);
+            moveAllFilesSafely(prevSave2, prevSave2temp);
+            moveAllFilesSafely(mainFolder, prevSave1);
+            moveAllFilesSafely(prevSave2temp, mainFolder);
+            moveAllFilesSafely(prevSave1temp, prevSave2);
+            try { prevSave1temp.deleteDirectory(); } catch (Exception ignored) {}
+            try { prevSave2temp.deleteDirectory(); } catch (Exception ignored) {}
         }
     }
 
