@@ -180,6 +180,7 @@ public class GameLoader {
                 gsd.terrainGenSeed = pd.terrainGenSeed;
             } catch (Exception ignored) {}
             if (world.planetGenConfig != null) {
+                world.planetGenConfig.seed = world.terrainGen.getSeed();
                 gsd.planetGenConfig = world.planetGenConfig;
             }
             GameLoader.writeGameSaveData(gsd, "");
@@ -369,6 +370,14 @@ public class GameLoader {
                         cfgFile.writeString(pJson.prettyPrint(planetGen), false, SAVEFILE_CHARSET);
                     } catch (Exception ignored) {}
                 }
+            } else if ("multiplayer_received".equals(MoonBase.currentSaveFolder)) {
+                planetGen = null;
+                try {
+                    FileHandle cfgFile = GameLoader.getPlanetGenConfigFile(MoonBase.currentSaveFolder, m.planetId);
+                    if (cfgFile.exists()) {
+                        cfgFile.delete();
+                    }
+                } catch (Exception ignored) {}
             } else {
                 planetGen = GameLoader.loadOrCreatePlanetGenConfig(MoonBase.currentSaveFolder, m.planetId, m);
             }
