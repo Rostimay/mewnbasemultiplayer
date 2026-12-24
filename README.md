@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix57`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix58`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix57 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix58 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -82,6 +82,7 @@
 - **fix55 (откачен в fix56):** экспериментальный программный курсор в `MoonBase.render()` вызывал `glViewport`, из-за чего ломался `FitViewport` меню в полноэкранном режиме и появлялся чёрный квадрат.
 - **fix56 (аппаратный курсор в fullscreen):** откачен небезопасный программный курсор из `fix55`, добавлен `scheduleCursorReapply()`.
 - **fix57 (fullscreen-only программный курсор с полным сохранением OpenGL):** (1) В **оконном / borderless** режиме (`!Gdx.graphics.isFullscreen()`) используется исключительно родной аппаратный курсор ОС — ноль вмешательства; (2) В **эксклюзивном Fullscreen** (`Gdx.graphics.isFullscreen()`) драйвер Windows прячет системный `HCURSOR`, поэтому системный курсор скрывается через `cursorHidden`, а поверх кадра рисуется `renderSoftwareCursor()` с текстурами `cursor-normal.png` / `cursor-gold.png`; (3) Исправлены обе причины багов `fix55`: перед отрисовкой сохраняются `GL_VIEWPORT` и `GL_SCISSOR_TEST` (восстанавливаются в `finally` — меню, хитбоксы и Full HD не ломаются), а также принудительно выставляются `GL_TEXTURE0`, `setShader(null)` и `SRC_ALPHA / ONE_MINUS_SRC_ALPHA` (чёрный квадрат устранён). Сохранены Steam-ники (`fix20`/`fix23`) и скины кота (`fix48`).
+- **fix58 (GL-safe программный курсор во всех режимах сразу при запуске):** убрана проверка `isFullscreen()` в `renderSoftwareCursor()`, `applyActiveCursor()` и `setCursor()` — теперь курсор рисуется безопасно с первого кадра и в **Borderless** (где `isFullscreen()` возвращает `false`, но Windows Independent Flip всё равно прячет системный курсор), и в **эксклюзивном Fullscreen**, и в **оконном** режиме (при выходе мыши за границы окна программный курсор скрывается). Сохранено полное сохранение/восстановление `GL_VIEWPORT` и `GL_SCISSOR_TEST`, `GL_TEXTURE0` и blending.
 
 ## Как публиковать новые обновления
 

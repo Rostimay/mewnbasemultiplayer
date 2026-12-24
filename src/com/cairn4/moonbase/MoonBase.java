@@ -895,22 +895,10 @@ implements Telegraph {
 
     private static void applyActiveCursor() {
         try {
-            if (Gdx.graphics != null && Gdx.graphics.isFullscreen()) {
-                if (cursorVisible != null && cursorVisible.booleanValue()) {
-                    Gdx.input.setCursorCatched(false);
-                }
-                if (cursorHidden != null) {
-                    Gdx.graphics.setCursor(cursorHidden);
-                }
-                return;
-            }
             if (cursorVisible != null && cursorVisible.booleanValue()) {
                 Gdx.input.setCursorCatched(false);
-                Cursor target = (cursorState != null && cursorState.booleanValue()) ? cursorInteract : cursorNormal;
-                if (target != null) {
-                    Gdx.graphics.setCursor(target);
-                }
-            } else if (cursorHidden != null) {
+            }
+            if (cursorHidden != null) {
                 Gdx.graphics.setCursor(cursorHidden);
             }
         } catch (Exception ignored) {}
@@ -924,26 +912,10 @@ implements Telegraph {
 
     public static void setCursor(boolean interact) {
         if (cursorVisible != null && cursorVisible.booleanValue()) {
-            if (Gdx.graphics != null && Gdx.graphics.isFullscreen()) {
-                cursorState = interact;
-                if (cursorHidden != null) {
-                    Gdx.graphics.setCursor(cursorHidden);
-                }
-                return;
-            }
-            if (interact) {
-                if (cursorState == null || !cursorState.booleanValue()) {
-                    if (cursorInteract != null) {
-                        Gdx.graphics.setCursor(cursorInteract);
-                    }
-                    cursorState = true;
-                }
-            } else if (cursorState == null || cursorState.booleanValue()) {
-                if (cursorNormal != null) {
-                    Gdx.graphics.setCursor(cursorNormal);
-                }
-                cursorState = false;
-            }
+            cursorState = interact;
+        }
+        if (cursorHidden != null) {
+            Gdx.graphics.setCursor(cursorHidden);
         }
     }
 
@@ -953,7 +925,7 @@ implements Telegraph {
     }
 
     private void renderSoftwareCursor() {
-        if (Gdx.graphics == null || !Gdx.graphics.isFullscreen()) {
+        if (Gdx.graphics == null) {
             return;
         }
         if (this.cursorBatch == null || cursorVisible == null || !cursorVisible.booleanValue()) {
@@ -975,6 +947,9 @@ implements Telegraph {
         }
         float mx = (float)Gdx.input.getX();
         float my = (float)(h - Gdx.input.getY());
+        if (mx < 0.0f || my < 0.0f || mx > (float)w || my > (float)h) {
+            return;
+        }
         this.cursorVpBuf.clear();
         Gdx.gl.glGetIntegerv(GL20.GL_VIEWPORT, this.cursorVpBuf);
         int vpX = this.cursorVpBuf.get(0);
