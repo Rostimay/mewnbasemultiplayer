@@ -47,6 +47,7 @@ implements Comparable<GameSaveData> {
     public boolean creativeMode;
     public PlayerData playerData;
     public int currentPlanetId = 0;
+    public PlanetGenConfig planetGenConfig;
     public ArrayList<PlanetData> planets = new ArrayList();
     public boolean tutorialFinished;
     public String tutorialStage;

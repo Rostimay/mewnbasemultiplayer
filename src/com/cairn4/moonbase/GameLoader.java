@@ -179,6 +179,9 @@ public class GameLoader {
                 pd.playerData = gsd.playerData;
                 gsd.terrainGenSeed = pd.terrainGenSeed;
             } catch (Exception ignored) {}
+            if (world.planetGenConfig != null) {
+                gsd.planetGenConfig = world.planetGenConfig;
+            }
             GameLoader.writeGameSaveData(gsd, "");
             gsd = null;
         } else {
@@ -356,7 +359,19 @@ public class GameLoader {
             catch (Exception e) {
                 m.weatherMode = Mission.weatherModes.normal;
             }
-            PlanetGenConfig planetGen = GameLoader.loadOrCreatePlanetGenConfig(MoonBase.currentSaveFolder, m.planetId, m);
+            PlanetGenConfig planetGen;
+            if (gsd.planetGenConfig != null) {
+                planetGen = gsd.planetGenConfig;
+                if ("multiplayer_received".equals(MoonBase.currentSaveFolder)) {
+                    try {
+                        FileHandle cfgFile = GameLoader.getPlanetGenConfigFile(MoonBase.currentSaveFolder, m.planetId);
+                        Json pJson = new Json();
+                        cfgFile.writeString(pJson.prettyPrint(planetGen), false, SAVEFILE_CHARSET);
+                    } catch (Exception ignored) {}
+                }
+            } else {
+                planetGen = GameLoader.loadOrCreatePlanetGenConfig(MoonBase.currentSaveFolder, m.planetId, m);
+            }
             if (planetGen != null) {
                 if (planetGen.planetType != null && planetGen.planetType.length() > 0) {
                     m.planetType = planetGen.planetType;
@@ -370,7 +385,7 @@ public class GameLoader {
                 if (planetGen.missionDayLength > 0) {
                     m.missionDayLength = planetGen.missionDayLength;
                 }
-                if (currentPd != null && planetGen.seed > 0) {
+                if (currentPd != null && planetGen.seed > 0 && (currentPd.terrainGenSeed == 0 || gsd.planetGenConfig != null)) {
                     currentPd.terrainGenSeed = planetGen.seed;
                 }
             }
