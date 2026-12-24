@@ -472,7 +472,7 @@ def apply_borderless_window(pid, log_fn=log_stdout, timeout=20.0):
             x,
             y,
             w,
-            h,
+            h + 1,
             SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW,
         )
         log_fn(f"Окно переведено в режим «без рамок» ({w}x{h}) — фикс курсора и мигания.", "success")

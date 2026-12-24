@@ -666,12 +666,7 @@ public class TerrainGen {
     }
 
     private boolean shouldPlaceSparseResource(Chunk chunk, int localX, int localY, ItemDropperData idd) {
-        if (idd == null || !this.usesSparsePeakPlacement(idd.id)) {
-            return true;
-        }
-        int worldX = chunk.chunkX * 10 + localX;
-        int worldY = chunk.chunkY * 10 + localY;
-        return this.isSparsePeak(idd, worldX, worldY) && !this.hasNearbySparseResourceFamily(worldX, worldY, idd.id);
+        return true;
     }
 
     private void placeItemDropper(Chunk chunk, ItemDropperData idd) {

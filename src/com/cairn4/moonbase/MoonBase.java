@@ -152,6 +152,7 @@ implements Telegraph {
     private static Boolean cursorVisible;
     private static float cursorReapplyTimer = 0.0f;
     private static int cursorReapplyCount = 0;
+    private boolean borderlessFullscreenActive = false;
 
     private static String sanitizeNick(String s) {
         if (s == null) {
@@ -884,10 +885,10 @@ implements Telegraph {
         try {
             if (cursorVisible != null && cursorVisible.booleanValue()) {
                 Gdx.input.setCursorCatched(false);
-                Cursor.SystemCursor sys = (cursorState != null && cursorState.booleanValue())
-                        ? Cursor.SystemCursor.Hand
-                        : Cursor.SystemCursor.Arrow;
-                Gdx.graphics.setSystemCursor(sys);
+                Cursor target = (cursorState != null && cursorState.booleanValue()) ? cursorInteract : cursorNormal;
+                if (target != null) {
+                    Gdx.graphics.setCursor(target);
+                }
             } else if (cursorHidden != null) {
                 Gdx.graphics.setCursor(cursorHidden);
             }
@@ -904,12 +905,16 @@ implements Telegraph {
         if (cursorVisible != null && cursorVisible.booleanValue()) {
             if (interact) {
                 if (cursorState == null || !cursorState.booleanValue()) {
+                    if (cursorInteract != null) {
+                        Gdx.graphics.setCursor(cursorInteract);
+                    }
                     cursorState = true;
-                    Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Hand);
                 }
             } else if (cursorState == null || cursorState.booleanValue()) {
+                if (cursorNormal != null) {
+                    Gdx.graphics.setCursor(cursorNormal);
+                }
                 cursorState = false;
-                Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow);
             }
         }
     }
@@ -961,33 +966,56 @@ implements Telegraph {
         this.renderHeartbeatMillis = System.currentTimeMillis();
     }
 
+    private boolean enterBorderlessFullscreen() {
+        try {
+            Graphics.Monitor mon = Gdx.graphics.getPrimaryMonitor();
+            Graphics.DisplayMode dm = Gdx.graphics.getDisplayMode(mon);
+            if (dm == null || dm.width <= 0 || dm.height <= 0) {
+                return false;
+            }
+            if (Gdx.graphics.isFullscreen()) {
+                Gdx.graphics.setWindowedMode(SCREEN_WIDTH, SCREEN_HEIGHT);
+            }
+            Gdx.graphics.setUndecorated(true);
+            Gdx.graphics.setWindowedMode(dm.width, dm.height + 1);
+            try {
+                Object win = Gdx.graphics.getClass().getMethod("getWindow").invoke(Gdx.graphics);
+                if (win != null) {
+                    win.getClass().getMethod("setPosition", int.class, int.class).invoke(win, mon.virtualX, mon.virtualY);
+                }
+            } catch (Throwable ignored) {}
+            this.borderlessFullscreenActive = true;
+            return true;
+        } catch (Exception e) {
+            MoonBase.error("Error switching to borderless full screen mode");
+            return false;
+        }
+    }
+
     private void loadDisplaySetings() {
         this.setVsync(SettingsLoader.getInstance().settingsData.VSYNC);
         this.setHdMode(SettingsLoader.getInstance().settingsData.FULLHD);
         if (SettingsLoader.getInstance().settingsData.FULL_SCREEN) {
-            try {
-                Graphics.DisplayMode d = Gdx.graphics.getDisplayMode(Gdx.graphics.getPrimaryMonitor());
-                Gdx.graphics.setFullscreenMode(d);
-            }
-            catch (Exception e) {
-                MoonBase.error("Error switching to full screen mode");
-            }
+            this.enterBorderlessFullscreen();
         }
         MoonBase.scheduleCursorReapply();
     }
 
     public void toggleFullScreen() {
         PlayerInput.clearAll();
-        if (!Gdx.graphics.isFullscreen()) {
+        boolean currentlyFull = this.borderlessFullscreenActive || Gdx.graphics.isFullscreen();
+        if (!currentlyFull) {
             try {
-                MoonBase.debug("trying to set to full screen");
-                Graphics.DisplayMode d = Gdx.graphics.getDisplayMode(Gdx.graphics.getPrimaryMonitor());
-                Gdx.graphics.setFullscreenMode(d);
+                Graphics.DisplayMode dm = Gdx.graphics.getDisplayMode(Gdx.graphics.getPrimaryMonitor());
+                if (dm != null && Gdx.graphics.getWidth() >= dm.width && Gdx.graphics.getHeight() >= dm.height) {
+                    currentlyFull = true;
+                }
+            } catch (Exception ignored) {}
+        }
+        if (!currentlyFull) {
+            if (this.enterBorderlessFullscreen()) {
                 SettingsLoader.getInstance().settingsData.FULL_SCREEN = true;
                 SettingsLoader.getInstance().save();
-            }
-            catch (Exception e) {
-                MoonBase.error("Error switching to full screen mode");
             }
         } else {
             this.setWindowedMode();
@@ -1030,10 +1058,11 @@ implements Telegraph {
         Graphics.DisplayMode[] modes2 = Gdx.graphics.getDisplayModes(Gdx.graphics.getPrimaryMonitor());
         MoonBase.log("trying to setFullScreen mode " + mode);
         if (mode < modes2.length) {
-            Gdx.graphics.setFullscreenMode(modes2[mode]);
-            SettingsLoader.getInstance().settingsData.FULL_SCREEN = true;
-            SettingsLoader.getInstance().settingsData.DISPLAY_MODE = mode;
-            SettingsLoader.getInstance().save();
+            if (this.enterBorderlessFullscreen()) {
+                SettingsLoader.getInstance().settingsData.FULL_SCREEN = true;
+                SettingsLoader.getInstance().settingsData.DISPLAY_MODE = mode;
+                SettingsLoader.getInstance().save();
+            }
         } else {
             MoonBase.error("invalid display mode index");
             this.setWindowedMode();
@@ -1046,6 +1075,10 @@ implements Telegraph {
 
     public void setWindowedMode() {
         MoonBase.log("Changing to Windowed Mode");
+        this.borderlessFullscreenActive = false;
+        try {
+            Gdx.graphics.setUndecorated(false);
+        } catch (Exception ignored) {}
         Gdx.graphics.setWindowedMode(SCREEN_WIDTH, SCREEN_HEIGHT);
         SettingsLoader.getInstance().settingsData.FULL_SCREEN = false;
         SettingsLoader.getInstance().save();
