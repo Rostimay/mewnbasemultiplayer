@@ -69,9 +69,13 @@ public class WorldDebugMap {
         Color tileColor;
         Tile t;
         Color drawColor = new Color(0.0f, 0.0f, 0.0f, 0.0f);
+        if (c == null || c.gtBiomeArray == null || c.gtDiscoveryArray == null) {
+            return drawColor;
+        }
         GroundTile.Biomes biome = c.gtBiomeArray[y * 10 + x];
         if (biome == null) {
             Gdx.app.error("MewnBase", "MISSING BIOME AT CHUNK " + c.chunkX + ", " + c.chunkY + " -- " + x + ", " + y);
+            biome = GroundTile.Biomes.ground;
         }
         switch (biome) {
             case water: {
@@ -163,6 +167,7 @@ public class WorldDebugMap {
                         map.drawPixel(pixelX, pixelY);
                     }
                 }
+                c.setMapDirty(false);
             }
         }
         return map;

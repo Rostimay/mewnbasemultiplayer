@@ -59,6 +59,7 @@ import com.cairn4.moonbase.ui.Localization;
 import com.cairn4.moonbase.ui.Menu;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 
 public class MiniMap
@@ -80,6 +81,9 @@ implements Telegraph {
     private ArrayList<Texture> disposableTextures = new ArrayList();
     private HashMap<String, Texture> chunkTextures = new HashMap();
     private HashMap<Texture, Color> chunkColorState = new HashMap();
+    private ArrayList<Image> mapChunkImages = new ArrayList();
+    private HashMap<Player, Group> livePlayerMarkers = new HashMap();
+    private float liveMapRefreshTimer = 0.0f;
     private Array<Image> playerMarks = new Array();
     private int minChunkX;
     private int maxChunkX;
@@ -175,32 +179,49 @@ implements Telegraph {
     }
 
     private void generateMap() {
-        Gdx.app.log("MewnBase", "Minimap: generating map for mega chunks [" + this.minMegaChunkX + "," + this.minMegaChunkY + "]..[" + this.maxMegaChunkX + "," + this.maxMegaChunkY + "]");
         long startTime = System.currentTimeMillis();
         int renderedMapChunks = 0;
-        int cachedMapChunks = 0;
-        for (int mX = this.minMegaChunkX; mX <= this.maxMegaChunkX; ++mX) {
-            for (int mY = this.minMegaChunkY; mY <= this.maxMegaChunkY; ++mY) {
-                this.chunkPixmap = new Pixmap(10 * MEGA_CHUNK, 10 * MEGA_CHUNK, Pixmap.Format.RGBA8888);
-                Texture t = new Texture(WorldDebugMap.renderMegaChunk(this.chunkPixmap, this.gameScreen.world, mX, mY));
-                this.disposableTextures.add(t);
-                this.chunkColorState.put(t, Color.RED);
-                ++renderedMapChunks;
-                this.chunkPixmap.dispose();
-                if (t != null) {
-                    t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-                }
-                this.chunkTextures.put("" + mX + "," + mY, t);
+        HashSet<String> occupiedMegaChunks = new HashSet<String>();
+        if (this.gameScreen != null && this.gameScreen.world != null && this.gameScreen.world.worldChunks != null) {
+            for (Chunk c : this.gameScreen.world.worldChunks.values()) {
+                if (c == null) continue;
+                int mX = MathUtils.floor((float)c.chunkX / (float)MEGA_CHUNK);
+                int mY = MathUtils.floor((float)c.chunkY / (float)MEGA_CHUNK);
+                occupiedMegaChunks.add(mX + "," + mY);
             }
         }
+        Gdx.app.log("MewnBase", "Minimap: generating sparse map for " + occupiedMegaChunks.size() + " occupied mega chunks in [" + this.minMegaChunkX + "," + this.minMegaChunkY + "]..[" + this.maxMegaChunkX + "," + this.maxMegaChunkY + "]");
+        for (String key : occupiedMegaChunks) {
+            String[] coord = key.split(",");
+            int mX = Integer.parseInt(coord[0]);
+            int mY = Integer.parseInt(coord[1]);
+            this.chunkPixmap = new Pixmap(10 * MEGA_CHUNK, 10 * MEGA_CHUNK, Pixmap.Format.RGBA8888);
+            Texture t = new Texture(WorldDebugMap.renderMegaChunk(this.chunkPixmap, this.gameScreen.world, mX, mY));
+            this.disposableTextures.add(t);
+            this.chunkColorState.put(t, Color.RED);
+            ++renderedMapChunks;
+            this.chunkPixmap.dispose();
+            this.chunkPixmap = null;
+            t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+            this.chunkTextures.put(key, t);
+        }
         long endTime = System.currentTimeMillis();
-        float amount = endTime - startTime;
-        Gdx.app.log("MewnBase", "Map took " + (amount /= 1000.0f) + " seconds to be created.");
-        Gdx.app.log("MewnBase", "Minimap: " + renderedMapChunks + " mega chunks rendered, " + cachedMapChunks + " chunks from cache.");
+        float amount = (float)(endTime - startTime) / 1000.0f;
+        Gdx.app.log("MewnBase", "Map took " + amount + " seconds to be created (" + renderedMapChunks + " mega chunks).");
     }
 
     private void showMap() {
         this.playMapTileLoadSound();
+        this.showMapInternal(false);
+    }
+
+    private void showMapInternal(boolean toBack) {
+        for (Image old : this.mapChunkImages) {
+            if (old != null) {
+                old.remove();
+            }
+        }
+        this.mapChunkImages.clear();
         for (Map.Entry<String, Texture> entry : this.chunkTextures.entrySet()) {
             String[] coord = entry.getKey().split(",");
             int mX = Integer.parseInt(coord[0]);
@@ -211,7 +232,89 @@ implements Telegraph {
             int yPos = 100 * MEGA_CHUNK * (mY - this.minMegaChunkY);
             i.setPosition(xPos, yPos);
             this.groupOffset.addActor(i);
+            if (toBack) {
+                i.toBack();
+            }
+            this.mapChunkImages.add(i);
         }
+    }
+
+    private void updateLivePlayerMarkers() {
+        if (this.gameScreen == null || this.gameScreen.world == null) {
+            return;
+        }
+        ArrayList<Player> activePlayers = new ArrayList<Player>();
+        if (this.gameScreen.world.player != null) {
+            activePlayers.add(this.gameScreen.world.player);
+        }
+        for (Player remote : this.gameScreen.getRemotePlayers()) {
+            if (remote != null && !activePlayers.contains(remote)) {
+                activePlayers.add(remote);
+            }
+        }
+        ArrayList<Player> toRemove = new ArrayList<Player>();
+        for (Map.Entry<Player, Group> entry : this.livePlayerMarkers.entrySet()) {
+            if (!activePlayers.contains(entry.getKey())) {
+                if (entry.getValue() != null) {
+                    entry.getValue().remove();
+                }
+                toRemove.add(entry.getKey());
+            }
+        }
+        for (Player p : toRemove) {
+            this.livePlayerMarkers.remove(p);
+        }
+        for (Player p : activePlayers) {
+            Group marker = this.livePlayerMarkers.get(p);
+            if (marker == null) {
+                this.addPlayerMarkerFor(p);
+                continue;
+            }
+            int tileX = MathUtils.floor(p.getXPos() / Tile.TILE_SIZE);
+            int tileY = MathUtils.floor(p.getYPos() / Tile.TILE_SIZE);
+            Vector2 playerMapPos = this.worldTileToMapPos(tileX, tileY);
+            marker.setPosition(playerMapPos.x, playerMapPos.y, 1);
+            marker.toFront();
+        }
+    }
+
+    private void refreshDirtyChunksLive() {
+        if (this.gameScreen == null || this.gameScreen.world == null || this.gameScreen.world.worldChunks == null) {
+            return;
+        }
+        HashSet<String> dirtyMegaChunks = new HashSet<String>();
+        for (Chunk c : this.gameScreen.world.worldChunks.values()) {
+            if (c == null) continue;
+            int mX = MathUtils.floor((float)c.chunkX / (float)MEGA_CHUNK);
+            int mY = MathUtils.floor((float)c.chunkY / (float)MEGA_CHUNK);
+            String key = mX + "," + mY;
+            if (c.isMapDirty() || !this.chunkTextures.containsKey(key)) {
+                dirtyMegaChunks.add(key);
+            }
+        }
+        if (dirtyMegaChunks.isEmpty()) {
+            return;
+        }
+        for (String key : dirtyMegaChunks) {
+            Texture oldTex = this.chunkTextures.remove(key);
+            if (oldTex != null) {
+                this.disposableTextures.remove(oldTex);
+                this.chunkColorState.remove(oldTex);
+                oldTex.dispose();
+            }
+            String[] coord = key.split(",");
+            int mX = Integer.parseInt(coord[0]);
+            int mY = Integer.parseInt(coord[1]);
+            this.chunkPixmap = new Pixmap(10 * MEGA_CHUNK, 10 * MEGA_CHUNK, Pixmap.Format.RGBA8888);
+            Texture t = new Texture(WorldDebugMap.renderMegaChunk(this.chunkPixmap, this.gameScreen.world, mX, mY));
+            this.disposableTextures.add(t);
+            this.chunkColorState.put(t, Color.RED);
+            this.chunkPixmap.dispose();
+            this.chunkPixmap = null;
+            t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+            this.chunkTextures.put(key, t);
+        }
+        this.showMapInternal(true);
     }
 
     private void addTileIcons(int superChunkX, int superChunkY) {
@@ -410,6 +513,12 @@ implements Telegraph {
             panDir.y = -1.0f;
         }
         this.panMap(panDir.x, panDir.y);
+        this.updateLivePlayerMarkers();
+        this.liveMapRefreshTimer += delta;
+        if (this.liveMapRefreshTimer >= 0.5f) {
+            this.liveMapRefreshTimer = 0.0f;
+            this.refreshDirtyChunksLive();
+        }
     }
 
     private void panMap(float x, float y) {
@@ -746,54 +855,31 @@ implements Telegraph {
         int rawMinY = lim[1];
         int rawMaxX = lim[2];
         int rawMaxY = lim[3];
+        if (rawMinX > rawMaxX || rawMinY > rawMaxY) {
+            int cx = Chunk.getChunkX(this.gameScreen.world.player.getX());
+            int cy = Chunk.getChunkY(this.gameScreen.world.player.getY());
+            rawMinX = cx;
+            rawMaxX = cx;
+            rawMinY = cy;
+            rawMaxY = cy;
+        }
         this.minChunkX = rawMinX;
         this.minChunkY = rawMinY;
         this.maxChunkX = rawMaxX;
         this.maxChunkY = rawMaxY;
-        int spanX = this.maxChunkX - this.minChunkX;
-        int spanY = this.maxChunkY - this.minChunkY;
-        int maxSpan = CHUNKS_RADIUS_FROM_CURRENT * 2 + 1;
-        boolean clamped = false;
-        if (spanX > maxSpan || spanY > maxSpan) {
-            int centerChunkX = Chunk.getChunkX(this.gameScreen.world.player.getX());
-            int centerChunkY = Chunk.getChunkY(this.gameScreen.world.player.getY());
-            int targetMinX = centerChunkX - CHUNKS_RADIUS_FROM_CURRENT;
-            int targetMaxX = centerChunkX + CHUNKS_RADIUS_FROM_CURRENT;
-            int targetMinY = centerChunkY - CHUNKS_RADIUS_FROM_CURRENT;
-            int targetMaxY = centerChunkY + CHUNKS_RADIUS_FROM_CURRENT;
-            if (targetMinX < rawMinX) {
-                targetMaxX += rawMinX - targetMinX;
-                targetMinX = rawMinX;
-            }
-            if (targetMaxX > rawMaxX) {
-                targetMinX -= targetMaxX - rawMaxX;
-                targetMaxX = rawMaxX;
-            }
-            if (targetMinY < rawMinY) {
-                targetMaxY += rawMinY - targetMinY;
-                targetMinY = rawMinY;
-            }
-            if (targetMaxY > rawMaxY) {
-                targetMinY -= targetMaxY - rawMaxY;
-                targetMaxY = rawMaxY;
-            }
-            this.minChunkX = targetMinX;
-            this.maxChunkX = targetMaxX;
-            this.minChunkY = targetMinY;
-            this.maxChunkY = targetMaxY;
-            clamped = true;
-        }
-        Gdx.app.log("MewnBase", "Minimap: bounds chunks [" + this.minChunkX + "," + this.minChunkY + "]..[" + this.maxChunkX + "," + this.maxChunkY + "] (spanX=" + (this.maxChunkX - this.minChunkX) + ", spanY=" + (this.maxChunkY - this.minChunkY) + ", clamped=" + clamped + ")");
-        this.minMegaChunkX = MathUtils.floor((float)this.minChunkX / 10.0f);
-        this.maxMegaChunkX = MathUtils.floor((float)this.maxChunkX / 10.0f);
-        this.minMegaChunkY = MathUtils.floor((float)this.minChunkY / 10.0f);
-        this.maxMegaChunkY = MathUtils.floor((float)this.maxChunkY / 10.0f);
+        int fullSpanX = this.maxChunkX - this.minChunkX + 1;
+        int fullSpanY = this.maxChunkY - this.minChunkY + 1;
+        Gdx.app.log("MewnBase", "Minimap: unclamped bounds chunks [" + this.minChunkX + "," + this.minChunkY + "]..[" + this.maxChunkX + "," + this.maxChunkY + "] (spanX=" + fullSpanX + ", spanY=" + fullSpanY + ")");
+        this.minMegaChunkX = MathUtils.floor((float)this.minChunkX / (float)MEGA_CHUNK);
+        this.maxMegaChunkX = MathUtils.floor((float)this.maxChunkX / (float)MEGA_CHUNK);
+        this.minMegaChunkY = MathUtils.floor((float)this.minChunkY / (float)MEGA_CHUNK);
+        this.maxMegaChunkY = MathUtils.floor((float)this.maxChunkY / (float)MEGA_CHUNK);
         this.minDragPos.set(this.minMegaChunkX * 100, this.minMegaChunkY * 100);
         this.maxDragPos.set(this.maxMegaChunkX * 100, this.maxMegaChunkY * 100);
         this.generateMap();
         long iconsStarted = com.cairn4.moonbase.debug.FrameDiagnostics.start();
         this.showMap();
-        this.showNavBeacons(this.minChunkX, this.minChunkY, CHUNKS_RADIUS_FROM_CURRENT * 2 + 1, CHUNKS_RADIUS_FROM_CURRENT * 2 + 1);
+        this.showNavBeacons(this.minChunkX, this.minChunkY, fullSpanX, fullSpanY);
         this.showLaunchpads(this.minChunkX, this.minChunkY);
         this.showSignIcons(this.minChunkX, this.minChunkY);
         this.showIcons();
@@ -869,6 +955,7 @@ implements Telegraph {
         nameLabel.setAlignment(1);
         nameLabel.setPosition(52.0f, 14.0f, 1);
         markerGroup.addActor(nameLabel);
+        this.livePlayerMarkers.put(player, markerGroup);
     }
 
     private void centerOnPlayer(boolean animate) {
