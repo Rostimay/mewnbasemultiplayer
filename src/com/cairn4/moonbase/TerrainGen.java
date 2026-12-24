@@ -450,6 +450,9 @@ public class TerrainGen {
     }
 
     private void refineIceBiome(Chunk chunk) {
+        if (!GroundTile.isIceBiomeEnabled()) {
+            return;
+        }
         java.util.ArrayList<GridPoint2> toIce = new java.util.ArrayList<>();
         java.util.ArrayList<GridPoint2> toBase = new java.util.ArrayList<>();
         for (int x = 0; x < 10; ++x) {
@@ -862,6 +865,9 @@ public class TerrainGen {
 
     // Resolve any direct adjacency between ice and volcanic by inserting a rock buffer.
     public void resolveIceVolcanicAdjacency(Chunk chunk) {
+        if (!GroundTile.isIceBiomeEnabled()) {
+            return;
+        }
         java.util.HashSet<Chunk> changed = new java.util.HashSet<>();
         boolean changedAny = false;
         for (int x = 0; x < 10; ++x) {

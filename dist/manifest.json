@@ -1,7 +1,47 @@
 {
-  "version": "5.2",
-  "coop_version": "v1.0.4-fix59 (1.0.2)",
+  "version": "v1.0.4-fix60 (1.0.2)",
+  "coop_version": "v1.0.4-fix60 (1.0.2)",
   "files": {
+    "MewnBase Launcher.exe": {
+      "sha256": "fbb0b97cb675bd8db9bbf75bc67f1970e22bbd0f82a620b0619eb1bcefdef465",
+      "size": 9026459
+    },
+    "app/icon.ico": {
+      "sha256": "55e7d47c54809851d2a99e0d15f39fc10cdd4a6783a1ebc548e7652c9d1d510e",
+      "size": 156720
+    },
+    "app/mewn_config.py": {
+      "sha256": "a06d500c4f192843996077c420746c4bb59417c5998a2cb731d191da1865b388",
+      "size": 6079
+    },
+    "app/mewn_launcher_core.py": {
+      "sha256": "6cb7b2416ea323f5a6948eb663d7c50c7abec9d61b645153425ccbc6c981a46e",
+      "size": 32190
+    },
+    "app/patches/MewnBaseMP-v1.0.4-1.0.2.zip": {
+      "sha256": "379521abbdebe74624e31ec59b82888ab48e738da98c26201a3e255aa20a3d64",
+      "size": 1043676
+    },
+    "app/patches/coop_version.txt": {
+      "sha256": "eccfb99ead12fc0e0017a878cb6bafc3e4bcc741df7ee387ba7eca1f82489250",
+      "size": 21
+    },
+    "app/web/icon.png": {
+      "sha256": "bb86325ba77cc3d70a42b8fe2e2880d1c1b39c971f1bb7e9ba89ecbc0900243c",
+      "size": 108642
+    },
+    "app/web/index.html": {
+      "sha256": "df3f7c8c1078ce8784bfef6e26cdd9397848853b98e90ff8882b296264f06cd3",
+      "size": 14993
+    },
+    "app/web/script.js": {
+      "sha256": "9d5333ed13092d0f742418bc0f4ecc5408ba446d9771805def5230c0c5f67b5d",
+      "size": 25597
+    },
+    "app/web/style.css": {
+      "sha256": "25018fd28bc83742b802c9551fb81440217c55d5a84b5e11326dad5355e209e4",
+      "size": 27665
+    },
     "Difficulty_Mods/README.md": {
       "sha256": "55864d67f85355962784f02326713eb8613cbddccf45c688f5b4349132f02bf1",
       "size": 2162
@@ -165,38 +205,6 @@
     "Difficulty_Mods/nightmare/game/data/suit_upgrades.json": {
       "sha256": "d2e78f13cdd15894d8cc72399a983e5bf69af7bc79b8a5beb7311f34bc1dd6b2",
       "size": 700
-    },
-    "app/web/icon.png": {
-      "sha256": "bb86325ba77cc3d70a42b8fe2e2880d1c1b39c971f1bb7e9ba89ecbc0900243c",
-      "size": 108642
-    },
-    "app/web/index.html": {
-      "sha256": "a7e6f402d49af621269b64197c42d451d080415b4997c16fbbfc3eb942f0ca7e",
-      "size": 15008
-    },
-    "app/web/script.js": {
-      "sha256": "9d5333ed13092d0f742418bc0f4ecc5408ba446d9771805def5230c0c5f67b5d",
-      "size": 25597
-    },
-    "app/web/style.css": {
-      "sha256": "25018fd28bc83742b802c9551fb81440217c55d5a84b5e11326dad5355e209e4",
-      "size": 27665
-    },
-    "app/patches/MewnBaseMP-v1.0.4-1.0.2.zip": {
-      "sha256": "33208ecfb1e6510f577f7ddc40a2413939cf4f1148255e16cac00df2da7d07f5",
-      "size": 1054630
-    },
-    "app/patches/coop_version.txt": {
-      "sha256": "05e02b0bd8e0cdbfb3b83d8650db6f2fdd12c78bea6d105b0b23a970f7b3e7ff",
-      "size": 21
-    },
-    "app/icon.ico": {
-      "sha256": "55e7d47c54809851d2a99e0d15f39fc10cdd4a6783a1ebc548e7652c9d1d510e",
-      "size": 156720
-    },
-    "MewnBase Launcher.exe": {
-      "sha256": "e007c72fff1901e643ea09853cb54072b6b717f513db648f57058bfb91ff9b2d",
-      "size": 9026310
     }
   }
 }

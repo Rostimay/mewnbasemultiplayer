@@ -86,7 +86,7 @@ public class Server {
     private volatile boolean allowTp = true;
     private volatile boolean allowTphere = true;
     private volatile boolean allowTransfer = true;
-    private volatile boolean disableIce = false;
+    private volatile boolean disableIce = true;
     private volatile String serverPassword = "";
     private String serverPropsPath = null;
 
@@ -594,7 +594,7 @@ public class Server {
                     serverProperties.setProperty("allowTp", "true");
                     serverProperties.setProperty("allowTphere", "true");
                     serverProperties.setProperty("allowTransfer", "true");
-                    serverProperties.setProperty("disableIce", "false");
+                    serverProperties.setProperty("disableIce", "true");
                     serverProperties.setProperty("password", "");
                     pvpEnabled = false;
                     pvpMeleeEnabled = false;
@@ -602,7 +602,7 @@ public class Server {
                     allowTp = true;
                     allowTphere = true;
                     allowTransfer = true;
-                    disableIce = false;
+                    disableIce = true;
                     serverPassword = "";
                     try {
                         try { fh.parent().mkdirs(); } catch (Exception ignored) {}
@@ -630,7 +630,7 @@ public class Server {
                     allowTphere = "true".equalsIgnoreCase(allowTphereProp.trim());
                     String allowTransferProp = serverProperties.getProperty("allowTransfer", "true");
                     allowTransfer = "true".equalsIgnoreCase(allowTransferProp.trim());
-                    String disableIceProp = serverProperties.getProperty("disableIce", "false");
+                    String disableIceProp = serverProperties.getProperty("disableIce", "true");
                     disableIce = "true".equalsIgnoreCase(disableIceProp.trim());
                     serverPassword = serverProperties.getProperty("password", "");
                     if (serverPassword == null) serverPassword = "";

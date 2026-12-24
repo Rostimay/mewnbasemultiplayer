@@ -242,7 +242,7 @@ implements Pool.Poolable {
         float iceAlpha = getIceOverlayAlpha();
         this.lastIceAlpha = iceAlpha;
         this.iceOverlayAdded = false;
-        boolean useIceOverlay = ICE_BIOME_ENABLED && (iceAlpha > 0.05f);
+        boolean useIceOverlay = false;
         if (this.getBiome() == Biomes.ice && !useIceOverlay) {
             this.image.setName("iceBase");
             this.image.setColor(ICE_TINT_R, ICE_TINT_G, ICE_TINT_B, 1.0f);
@@ -356,14 +356,18 @@ implements Pool.Poolable {
 
     public void autoTile() {
         Actor iceOverlayActor = null;
-        for (Actor a : this.group.getChildren()) {
-            if (a == this.image) continue;
-            if (a != null && "iceOverlay".equals(a.getName())) {
+        com.badlogic.gdx.utils.SnapshotArray<Actor> children = this.group.getChildren();
+        Actor[] items = children.begin();
+        for (int i = 0, n = children.size; i < n; ++i) {
+            Actor a = items[i];
+            if (a == null || a == this.image) continue;
+            if ("iceOverlay".equals(a.getName())) {
                 iceOverlayActor = a;
                 continue;
             }
             a.remove();
         }
+        children.end();
         if (this.autoTileGroup == null) {
             this.autoTileGroup = new Group();
             this.group.addActor(this.autoTileGroup);
