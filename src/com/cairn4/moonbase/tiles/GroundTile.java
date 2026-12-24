@@ -57,7 +57,7 @@ implements Pool.Poolable {
     public static float ICE_ALPHA_MIN_ICE = 0.85f;
     // Debug override: if >=0, force this alpha for ice overlay
     public static float ICE_ALPHA_OVERRIDE = -1.0f;
-    private static volatile boolean ICE_BIOME_ENABLED = true;
+    private static volatile boolean ICE_BIOME_ENABLED = false;
     private static int[] rockTileAlternates = new int[]{0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2};
     boolean resources = false;
     boolean discovered;
@@ -242,7 +242,7 @@ implements Pool.Poolable {
         float iceAlpha = getIceOverlayAlpha();
         this.lastIceAlpha = iceAlpha;
         this.iceOverlayAdded = false;
-        boolean useIceOverlay = iceAlpha > 0.05f;
+        boolean useIceOverlay = ICE_BIOME_ENABLED && (iceAlpha > 0.05f);
         if (this.getBiome() == Biomes.ice && !useIceOverlay) {
             this.image.setName("iceBase");
             this.image.setColor(ICE_TINT_R, ICE_TINT_G, ICE_TINT_B, 1.0f);
@@ -381,6 +381,13 @@ implements Pool.Poolable {
         } else {
             this.image.toFront();
         }
+        if (ICE_BIOME_ENABLED) {
+            if (this.getBiome() != Biomes.ice) {
+                this.autoTileLayer(Biomes.ice);
+            } else {
+                this.image.toFront();
+            }
+        }
         if (this.getBiome() != Biomes.swamp) {
             this.autoTileLayer(Biomes.swamp);
         } else {
@@ -403,11 +410,6 @@ implements Pool.Poolable {
         }
         if (this.getBiome() != Biomes.volcanic) {
             this.autoTileLayer(Biomes.volcanic);
-        } else {
-            this.image.toFront();
-        }
-        if (this.getBiome() != Biomes.ice) {
-            this.autoTileLayer(Biomes.ice);
         } else {
             this.image.toFront();
         }
@@ -644,6 +646,9 @@ implements Pool.Poolable {
 
     private static Biomes resolveBaseBiome(int altIndex, int wetIndex, int tempIndex) {
         Biomes base = biomeTable[altIndex][wetIndex];
+        if (!ICE_BIOME_ENABLED && base == Biomes.ice) {
+            return Biomes.rock;
+        }
         if (tempIndex <= 2 && base == Biomes.volcanic) {
             return Biomes.rock;
         }

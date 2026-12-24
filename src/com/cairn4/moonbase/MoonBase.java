@@ -15,15 +15,11 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Cursor;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.utils.BufferUtils;
-import java.nio.IntBuffer;
 import com.codedisaster.steamworks.SteamAPI;
 import com.codedisaster.steamworks.SteamFriends;
 import com.codedisaster.steamworks.SteamFriendsCallback;
@@ -152,10 +148,6 @@ implements Telegraph {
     private static Cursor cursorNormal;
     private static Cursor cursorInteract;
     private static Cursor cursorHidden;
-    private static Texture cursorNormalTex;
-    private static Texture cursorInteractTex;
-    private SpriteBatch cursorBatch;
-    private final IntBuffer cursorVpBuf = BufferUtils.newIntBuffer(16);
     private static Boolean cursorState;
     private static Boolean cursorVisible;
     private static float cursorReapplyTimer = 0.0f;
@@ -628,11 +620,6 @@ implements Telegraph {
         cursorNormal = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-normal.png")), 5, 5);
         cursorInteract = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-gold.png")), 5, 5);
         cursorHidden = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-hidden.png")), 5, 5);
-        cursorNormalTex = new Texture(Gdx.files.internal("cursor-normal.png"));
-        cursorNormalTex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        cursorInteractTex = new Texture(Gdx.files.internal("cursor-gold.png"));
-        cursorInteractTex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        this.cursorBatch = new SpriteBatch();
         cursorState = false;
         cursorVisible = true;
         MoonBase.applyActiveCursor();
@@ -897,86 +884,44 @@ implements Telegraph {
         try {
             if (cursorVisible != null && cursorVisible.booleanValue()) {
                 Gdx.input.setCursorCatched(false);
-            }
-            if (cursorHidden != null) {
+                Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow);
+                Cursor target = (cursorState != null && cursorState.booleanValue()) ? cursorInteract : cursorNormal;
+                if (target != null) {
+                    Gdx.graphics.setCursor(target);
+                }
+            } else if (cursorHidden != null) {
                 Gdx.graphics.setCursor(cursorHidden);
             }
         } catch (Exception ignored) {}
     }
 
     public static void scheduleCursorReapply() {
-        cursorReapplyCount = 3;
-        cursorReapplyTimer = 0.25f;
+        cursorReapplyCount = 5;
+        cursorReapplyTimer = 0.35f;
         MoonBase.applyActiveCursor();
     }
 
     public static void setCursor(boolean interact) {
         if (cursorVisible != null && cursorVisible.booleanValue()) {
-            cursorState = interact;
-        }
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
+            if (interact) {
+                if (cursorState == null || !cursorState.booleanValue()) {
+                    if (cursorInteract != null) {
+                        Gdx.graphics.setCursor(cursorInteract);
+                    }
+                    cursorState = true;
+                }
+            } else if (cursorState == null || cursorState.booleanValue()) {
+                if (cursorNormal != null) {
+                    Gdx.graphics.setCursor(cursorNormal);
+                }
+                cursorState = false;
+            }
         }
     }
 
     public static void setCursorVisible(boolean show) {
         cursorVisible = show;
         MoonBase.applyActiveCursor();
-    }
-
-    private void renderSoftwareCursor() {
-        if (Gdx.graphics == null) {
-            return;
-        }
-        if (this.cursorBatch == null || cursorVisible == null || !cursorVisible.booleanValue()) {
-            return;
-        }
-        if (Gdx.input.isCursorCatched()) {
-            return;
-        }
-        Texture tex = (cursorState != null && cursorState.booleanValue()) ? cursorInteractTex : cursorNormalTex;
-        if (tex == null) {
-            return;
-        }
-        int w = Gdx.graphics.getWidth();
-        int h = Gdx.graphics.getHeight();
-        int bw = Gdx.graphics.getBackBufferWidth();
-        int bh = Gdx.graphics.getBackBufferHeight();
-        if (w <= 0 || h <= 0 || bw <= 0 || bh <= 0) {
-            return;
-        }
-        float mx = (float)Gdx.input.getX();
-        float my = (float)(h - Gdx.input.getY());
-        if (mx < 0.0f || my < 0.0f || mx > (float)w || my > (float)h) {
-            return;
-        }
-        this.cursorVpBuf.clear();
-        Gdx.gl.glGetIntegerv(GL20.GL_VIEWPORT, this.cursorVpBuf);
-        int vpX = this.cursorVpBuf.get(0);
-        int vpY = this.cursorVpBuf.get(1);
-        int vpW = this.cursorVpBuf.get(2);
-        int vpH = this.cursorVpBuf.get(3);
-        boolean scissorWasOn = Gdx.gl.glIsEnabled(GL20.GL_SCISSOR_TEST);
-        try {
-            if (scissorWasOn) {
-                Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
-            }
-            Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
-            Gdx.gl.glViewport(0, 0, bw, bh);
-            this.cursorBatch.setShader(null);
-            this.cursorBatch.enableBlending();
-            this.cursorBatch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            this.cursorBatch.getProjectionMatrix().setToOrtho2D(0.0f, 0.0f, (float)w, (float)h);
-            this.cursorBatch.setColor(Color.WHITE);
-            this.cursorBatch.begin();
-            this.cursorBatch.draw(tex, mx - 5.0f, my - (float)tex.getHeight() + 5.0f);
-            this.cursorBatch.end();
-        } finally {
-            Gdx.gl.glViewport(vpX, vpY, vpW, vpH);
-            if (scissorWasOn) {
-                Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
-            }
-        }
     }
 
     @Override
@@ -1002,7 +947,6 @@ implements Telegraph {
         }
         Gdx.gl.glClear(16384);
         super.render();
-        this.renderSoftwareCursor();
         if (com.cairn4.moonbase.debug.FrameDiagnostics.ENABLED) {
             String state = "screen=" + getScreen().getClass().getSimpleName();
             if (getScreen() instanceof com.cairn4.moonbase.ui.GameScreen) {
@@ -1136,24 +1080,6 @@ implements Telegraph {
             com.cairn4.moonbase.Server s = com.cairn4.moonbase.Server.getActiveServer();
             if (s != null) {
                 s.stop();
-            }
-        } catch (Exception ignored) {}
-        try {
-            if (this.cursorBatch != null) {
-                this.cursorBatch.dispose();
-                this.cursorBatch = null;
-            }
-        } catch (Exception ignored) {}
-        try {
-            if (cursorNormalTex != null) {
-                cursorNormalTex.dispose();
-                cursorNormalTex = null;
-            }
-        } catch (Exception ignored) {}
-        try {
-            if (cursorInteractTex != null) {
-                cursorInteractTex.dispose();
-                cursorInteractTex = null;
             }
         } catch (Exception ignored) {}
         AssetManagerSingleton.getInstance().clear();
