@@ -177,6 +177,83 @@ def ensure_jar_backup(log_fn=log_stdout):
     return backup_path
 
 
+def _sha256_file(path):
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _get_patch_stamp_path():
+    return mewn_config.JAR_PATH + ".patch_stamp.json"
+
+
+_STORED_EXTS = (".png", ".jpg", ".jpeg", ".ogg", ".mp3", ".wav", ".zip", ".jar", ".gz")
+
+
+def _build_patch_signature(difficulty, include_coop, use_tech_tree, backup_path, tech_json, tech_atlas):
+    bst = os.stat(backup_path)
+    sig = {
+        "difficulty": str(difficulty),
+        "include_coop": bool(include_coop),
+        "use_tech_tree": bool(use_tech_tree),
+        "backup_size": int(bst.st_size),
+        "backup_mtime": int(bst.st_mtime),
+        "coop_patch_sha256": _sha256_file(COOP_PATCH_PATH) if include_coop and os.path.isfile(COOP_PATCH_PATH) else "",
+        "tech_json_sha256": _sha256_file(tech_json) if use_tech_tree and os.path.isfile(tech_json) else "",
+        "tech_atlas_sha256": _sha256_file(tech_atlas) if use_tech_tree and os.path.isfile(tech_atlas) else "",
+    }
+    return sig
+
+
+def detect_steam_persona_name():
+    """Read MostRecent PersonaName from Steam loginusers.vdf via Registry + fallback paths."""
+    candidates = []
+    if os.name == "nt":
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+                steam_path, _ = winreg.QueryValueEx(key, "SteamPath")
+            if steam_path:
+                candidates.append(os.path.join(os.path.normpath(steam_path), "config", "loginusers.vdf"))
+        except Exception:
+            pass
+    for base in (
+        r"D:\Steam",
+        r"C:\Program Files (x86)\Steam",
+        r"C:\Program Files\Steam",
+    ):
+        cand = os.path.join(base, "config", "loginusers.vdf")
+        if cand not in candidates:
+            candidates.append(cand)
+
+    for vdf_path in candidates:
+        if not os.path.isfile(vdf_path):
+            continue
+        try:
+            raw = open(vdf_path, "r", encoding="utf-8", errors="ignore").read()
+            blocks = re.findall(r'"\d{17}"\s*\{([^}]+)\}', raw)
+            first_name = ""
+            for block in blocks:
+                m_name = re.search(r'"PersonaName"\s+"([^"]+)"', block)
+                if not m_name:
+                    continue
+                name = m_name.group(1).strip()
+                if name and not first_name:
+                    first_name = name
+                if re.search(r'"MostRecent"\s+"1"', block) and name:
+                    return name
+            if first_name:
+                return first_name
+        except OSError:
+            continue
+    return ""
+
+
 def restore_jar_backup(log_fn=log_stdout):
     backup_path = mewn_config.JAR_PATH + ".vanilla.bak"
     if not os.path.exists(backup_path):
@@ -185,6 +262,12 @@ def restore_jar_backup(log_fn=log_stdout):
     tmp_path = os.path.join(os.path.dirname(mewn_config.JAR_PATH), "desktop-1.0.jar.restore.tmp")
     shutil.copy2(backup_path, tmp_path)
     os.replace(tmp_path, mewn_config.JAR_PATH)
+    stamp_path = _get_patch_stamp_path()
+    if os.path.exists(stamp_path):
+        try:
+            os.remove(stamp_path)
+        except OSError:
+            pass
     log_fn("Ванильный desktop-1.0.jar восстановлен из резервной копии.", "success")
     return True
 
@@ -244,6 +327,25 @@ def patch_jar(difficulty, log_fn=log_stdout, include_coop=False, apply_tech_tree
         return True
 
     mode_label = f"COOP + {difficulty}" if include_coop else difficulty
+    stamp_path = _get_patch_stamp_path()
+    sig = None
+    try:
+        sig = _build_patch_signature(difficulty, include_coop, use_tech_tree, backup_path, tech_json, tech_atlas)
+        if os.path.isfile(stamp_path) and os.path.isfile(mewn_config.JAR_PATH):
+            with open(stamp_path, "r", encoding="utf-8") as sf:
+                saved = json.load(sf)
+            jst = os.stat(mewn_config.JAR_PATH)
+            if (
+                isinstance(saved, dict)
+                and saved.get("signature") == sig
+                and int(saved.get("jar_size", -1)) == int(jst.st_size)
+                and int(saved.get("jar_mtime", -1)) == int(jst.st_mtime)
+            ):
+                log_fn(f"JAR уже актуален ({mode_label}) — пропускаю пересборку (быстрый запуск).", "success")
+                return True
+    except Exception:
+        pass
+
     log_fn(f"Патчу JAR от чистого бэкапа ({mode_label})...", "info")
     jar_dir = os.path.dirname(mewn_config.JAR_PATH)
     fd, temp_jar = tempfile.mkstemp(prefix="mewn_patch_", suffix=".jar.tmp", dir=jar_dir)
@@ -259,7 +361,11 @@ def patch_jar(difficulty, log_fn=log_stdout, include_coop=False, apply_tech_tree
                 for item in zin.infolist():
                     norm_name = item.filename.replace("\\", "/").lstrip("/").lower()
                     if norm_name not in skip_names:
-                        zout.writestr(item, zin.read(item.filename))
+                        ct = zipfile.ZIP_STORED if norm_name.endswith(_STORED_EXTS) else zipfile.ZIP_DEFLATED
+                        info_out = zipfile.ZipInfo(item.filename, date_time=item.date_time)
+                        info_out.compress_type = ct
+                        info_out.external_attr = item.external_attr
+                        zout.writestr(info_out, zin.read(item.filename))
                 for arcname, payload in coop_overlay.items():
                     zout.writestr(arcname, payload)
                 if use_tech_tree:
@@ -268,6 +374,21 @@ def patch_jar(difficulty, log_fn=log_stdout, include_coop=False, apply_tech_tree
                         zout.write(tech_atlas, "techtree.atlas")
 
         os.replace(temp_jar, mewn_config.JAR_PATH)
+        if sig is not None:
+            try:
+                jst = os.stat(mewn_config.JAR_PATH)
+                with open(stamp_path, "w", encoding="utf-8") as sf:
+                    json.dump(
+                        {
+                            "signature": sig,
+                            "jar_size": int(jst.st_size),
+                            "jar_mtime": int(jst.st_mtime),
+                        },
+                        sf,
+                        indent=2,
+                    )
+            except OSError:
+                pass
         log_fn(f"JAR успешно пропатчен ({mode_label}).", "success")
         return True
     except Exception as exc:
@@ -780,7 +901,14 @@ def build_java_command(log_fn=log_stdout, use_agent=None):
         jars.append(os.path.join("game", MOD_JAR_NAME))
         log_fn("AntigravityMod подключён.", "success")
 
-    cmd = [java_bin, "-Xmx2G"]
+    cmd = [java_bin, "-Xmx2G", "-Dfile.encoding=UTF-8"]
+    try:
+        _steam_nick = detect_steam_persona_name()
+        if _steam_nick:
+            cmd.append(f"-Dmewnbase.steamNick={_steam_nick}")
+            log_fn(f"Ник Steam: {_steam_nick}", "info")
+    except Exception:
+        pass
     try:
         _ls = load_launcher_settings()
         _vpush = "true" if _ls.get("vehicle_push_enabled", False) else "false"
