@@ -1,6 +1,6 @@
 {
   "version": "5.2",
-  "coop_version": "v1.0.4-fix55 (1.0.2)",
+  "coop_version": "v1.0.4-fix56 (1.0.2)",
   "files": {
     "Difficulty_Mods/README.md": {
       "sha256": "55864d67f85355962784f02326713eb8613cbddccf45c688f5b4349132f02bf1",
@@ -183,11 +183,11 @@
       "size": 27665
     },
     "app/patches/MewnBaseMP-v1.0.4-1.0.2.zip": {
-      "sha256": "5041f547dfa99af4b5e6ddae8a17c9c20387ab2187ca5ef8b9ea94fb5c02c6ed",
-      "size": 1055047
+      "sha256": "a9b2ac034ba7e533ee89625710b954cb545658a9a6ee517c6c2c48e3fa460ee8",
+      "size": 1054573
     },
     "app/patches/coop_version.txt": {
-      "sha256": "1952547d1482e6cddb8f5a052c22e584d5c502f6b4b2944e04c710bc11b890c4",
+      "sha256": "c2e8901f0c677c15abda9847f592bb3fff1de2f4a4659c669b98c9114476b01a",
       "size": 21
     },
     "app/icon.ico": {

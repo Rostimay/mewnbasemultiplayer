@@ -19,7 +19,6 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.codedisaster.steamworks.SteamAPI;
 import com.codedisaster.steamworks.SteamFriends;
@@ -149,11 +148,10 @@ implements Telegraph {
     private static Cursor cursorNormal;
     private static Cursor cursorInteract;
     private static Cursor cursorHidden;
-    private static Texture cursorNormalTex;
-    private static Texture cursorInteractTex;
-    private SpriteBatch cursorBatch;
     private static Boolean cursorState;
     private static Boolean cursorVisible;
+    private static float cursorReapplyTimer = 0.0f;
+    private static int cursorReapplyCount = 0;
 
     private static String sanitizeNick(String s) {
         if (s == null) {
@@ -622,16 +620,10 @@ implements Telegraph {
         cursorNormal = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-normal.png")), 5, 5);
         cursorInteract = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-gold.png")), 5, 5);
         cursorHidden = Gdx.graphics.newCursor(new Pixmap(Gdx.files.internal("cursor-hidden.png")), 5, 5);
-        cursorNormalTex = new Texture(Gdx.files.internal("cursor-normal.png"));
-        cursorNormalTex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        cursorInteractTex = new Texture(Gdx.files.internal("cursor-gold.png"));
-        cursorInteractTex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        this.cursorBatch = new SpriteBatch();
-        cursorState = false;
+        cursorState = true;
         cursorVisible = true;
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
-        }
+        MoonBase.setCursor(false);
+        MoonBase.scheduleCursorReapply();
         Audio.setup(this);
         if (!STEAM_VERSION) {
             UpdateCheck.sendRequest();
@@ -701,6 +693,7 @@ implements Telegraph {
         if (this.prevScreenClass != null) {
             MoonBase.log("prev screen now : " + this.prevScreenClass);
         }
+        MoonBase.scheduleCursorReapply();
     }
 
     public void saveFixCheck() {
@@ -887,48 +880,61 @@ implements Telegraph {
         }
     }
 
+    private static void applyActiveCursor() {
+        try {
+            if (cursorVisible != null && cursorVisible.booleanValue()) {
+                Gdx.input.setCursorCatched(false);
+                Cursor target = (cursorState != null && cursorState.booleanValue()) ? cursorInteract : cursorNormal;
+                if (target != null) {
+                    Gdx.graphics.setCursor(target);
+                }
+            } else if (cursorHidden != null) {
+                Gdx.graphics.setCursor(cursorHidden);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    public static void scheduleCursorReapply() {
+        cursorReapplyCount = 3;
+        cursorReapplyTimer = 0.25f;
+        MoonBase.applyActiveCursor();
+    }
+
     public static void setCursor(boolean interact) {
         if (cursorVisible != null && cursorVisible.booleanValue()) {
-            cursorState = interact;
-        }
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
+            if (interact) {
+                if (cursorState == null || !cursorState.booleanValue()) {
+                    if (cursorInteract != null) {
+                        Gdx.graphics.setCursor(cursorInteract);
+                    }
+                    cursorState = true;
+                }
+            } else if (cursorState == null || cursorState.booleanValue()) {
+                if (cursorNormal != null) {
+                    Gdx.graphics.setCursor(cursorNormal);
+                }
+                cursorState = false;
+            }
         }
     }
 
     public static void setCursorVisible(boolean show) {
         cursorVisible = show;
-        if (cursorHidden != null) {
+        if (cursorVisible.booleanValue()) {
+            Gdx.input.setCursorCatched(false);
+            Cursor target = (cursorState != null && cursorState.booleanValue()) ? cursorInteract : cursorNormal;
+            if (target != null) {
+                Gdx.graphics.setCursor(target);
+            }
+        } else if (cursorHidden != null) {
             Gdx.graphics.setCursor(cursorHidden);
         }
     }
 
-    private void renderSoftwareCursor() {
-        if (this.cursorBatch == null || cursorVisible == null || !cursorVisible.booleanValue()) {
-            return;
-        }
-        if (Gdx.input.isCursorCatched()) {
-            return;
-        }
-        Texture tex = (cursorState != null && cursorState.booleanValue()) ? cursorInteractTex : cursorNormalTex;
-        if (tex == null) {
-            return;
-        }
-        int w = Gdx.graphics.getWidth();
-        int h = Gdx.graphics.getHeight();
-        int bw = Gdx.graphics.getBackBufferWidth();
-        int bh = Gdx.graphics.getBackBufferHeight();
-        if (w <= 0 || h <= 0 || bw <= 0 || bh <= 0) {
-            return;
-        }
-        float mx = (float)Gdx.input.getX();
-        float my = (float)(h - Gdx.input.getY());
-        Gdx.gl.glViewport(0, 0, bw, bh);
-        this.cursorBatch.getProjectionMatrix().setToOrtho2D(0.0f, 0.0f, (float)w, (float)h);
-        this.cursorBatch.begin();
-        this.cursorBatch.setColor(Color.WHITE);
-        this.cursorBatch.draw(tex, mx - 5.0f, my - (float)tex.getHeight() + 5.0f);
-        this.cursorBatch.end();
+    @Override
+    public void resume() {
+        super.resume();
+        MoonBase.scheduleCursorReapply();
     }
 
     @Override
@@ -938,9 +944,16 @@ implements Telegraph {
         if (STEAM_VERSION) {
             this.platformAdapter.steamAPIupdate();
         }
+        if (cursorReapplyCount > 0) {
+            cursorReapplyTimer -= Gdx.graphics.getDeltaTime();
+            if (cursorReapplyTimer <= 0.0f) {
+                MoonBase.applyActiveCursor();
+                --cursorReapplyCount;
+                cursorReapplyTimer = 0.35f;
+            }
+        }
         Gdx.gl.glClear(16384);
         super.render();
-        this.renderSoftwareCursor();
         if (com.cairn4.moonbase.debug.FrameDiagnostics.ENABLED) {
             String state = "screen=" + getScreen().getClass().getSimpleName();
             if (getScreen() instanceof com.cairn4.moonbase.ui.GameScreen) {
@@ -963,9 +976,7 @@ implements Telegraph {
                 MoonBase.error("Error switching to full screen mode");
             }
         }
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
-        }
+        MoonBase.scheduleCursorReapply();
     }
 
     public void toggleFullScreen() {
@@ -985,9 +996,7 @@ implements Telegraph {
             this.setWindowedMode();
         }
         Gdx.graphics.setVSync(SettingsLoader.getInstance().settingsData.VSYNC);
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
-        }
+        MoonBase.scheduleCursorReapply();
     }
 
     public void toggleFullHd() {
@@ -1035,9 +1044,7 @@ implements Telegraph {
         for (Graphics.DisplayMode d : Gdx.graphics.getDisplayModes()) {
             MoonBase.debug(" - mode: " + d.toString());
         }
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
-        }
+        MoonBase.scheduleCursorReapply();
     }
 
     public void setWindowedMode() {
@@ -1045,9 +1052,7 @@ implements Telegraph {
         Gdx.graphics.setWindowedMode(SCREEN_WIDTH, SCREEN_HEIGHT);
         SettingsLoader.getInstance().settingsData.FULL_SCREEN = false;
         SettingsLoader.getInstance().save();
-        if (cursorHidden != null) {
-            Gdx.graphics.setCursor(cursorHidden);
-        }
+        MoonBase.scheduleCursorReapply();
     }
 
     public static float GET_SCREENSIZE_MULTIPLIER() {
@@ -1082,24 +1087,6 @@ implements Telegraph {
             com.cairn4.moonbase.Server s = com.cairn4.moonbase.Server.getActiveServer();
             if (s != null) {
                 s.stop();
-            }
-        } catch (Exception ignored) {}
-        try {
-            if (this.cursorBatch != null) {
-                this.cursorBatch.dispose();
-                this.cursorBatch = null;
-            }
-        } catch (Exception ignored) {}
-        try {
-            if (cursorNormalTex != null) {
-                cursorNormalTex.dispose();
-                cursorNormalTex = null;
-            }
-        } catch (Exception ignored) {}
-        try {
-            if (cursorInteractTex != null) {
-                cursorInteractTex.dispose();
-                cursorInteractTex = null;
             }
         } catch (Exception ignored) {}
         AssetManagerSingleton.getInstance().clear();
