@@ -12,19 +12,23 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.utils.Array;
 import com.cairn4.moonbase.Audio;
 import com.cairn4.moonbase.Chunk;
+import com.cairn4.moonbase.Client;
 import com.cairn4.moonbase.ItemData;
 import com.cairn4.moonbase.ItemFactory;
 import com.cairn4.moonbase.ItemStack;
 import com.cairn4.moonbase.Mission;
 import com.cairn4.moonbase.MoonBase;
+import com.cairn4.moonbase.NetworkHelper;
 import com.cairn4.moonbase.Player;
 import com.cairn4.moonbase.PlayerInventory;
 import com.cairn4.moonbase.RecipieRequirement;
+import com.cairn4.moonbase.Server;
 import com.cairn4.moonbase.World;
 import com.cairn4.moonbase.entities.ItemPickup;
 import com.cairn4.moonbase.tiles.BaseModule;
 import com.cairn4.moonbase.tiles.Tile;
 import com.cairn4.moonbase.tiles.behaviors.Behavior;
+import com.cairn4.moonbase.tiles.behaviors.GreenHouseItemCrafter;
 import com.cairn4.moonbase.worlddata.BehaviorData;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,6 +58,168 @@ implements Behavior {
     private Image buildFinishedIcon;
     public String lastSelectedItemId = "";
     public float buildSpeedMultiplier = 1.0f;
+    public static boolean suppressNetSync = false;
+    private float netGrowthSyncTimer = 0.0f;
+
+    private boolean isPersonalWorkbench() {
+        if (this.baseModule == null) {
+            return false;
+        }
+        String name = this.baseModule.getClass().getSimpleName();
+        return "CraftingStation".equals(name)
+            || "WorkbenchHabitat".equals(name)
+            || "AdvancedFabricator".equals(name)
+            || "ConstructionYard".equals(name)
+            || "ChemistryLab".equals(name)
+            || "Kitchen".equals(name);
+    }
+
+    public void applyNetworkStateLocal(boolean isBuilding, float timer, String queueStr, String collectStr) {
+        if (this.isPersonalWorkbench()) {
+            return;
+        }
+        if (this.baseModule == null || this.baseModule.world == null) {
+            return;
+        }
+        ItemCrafter.applyNetworkState(this.baseModule.world, this.baseModule.worldX, this.baseModule.worldY, isBuilding, timer, queueStr, collectStr);
+    }
+
+    public void sendNetworkState() {
+        if (this.isPersonalWorkbench()) {
+            return;
+        }
+        if (suppressNetSync
+            || this.baseModule == null
+            || this.baseModule.world == null
+            || this.baseModule.world.gameScreen == null
+            || !this.baseModule.world.gameScreen.isMultiplayerSession()) {
+            return;
+        }
+        try {
+            StringBuilder q = new StringBuilder();
+            for (int i = 0; i < this.buildQueue.size; ++i) {
+                ItemData itemData = this.buildQueue.get(i);
+                if (itemData == null || itemData.id == null) continue;
+                if (q.length() > 0) {
+                    q.append(",");
+                }
+                q.append(itemData.id);
+            }
+            StringBuilder c = new StringBuilder();
+            for (int i = 0; i < this.itemsToCollect.size; ++i) {
+                ItemStack st = this.itemsToCollect.get(i);
+                if (st == null || st.getId() == null) continue;
+                if (c.length() > 0) {
+                    c.append(",");
+                }
+                c.append(st.getId()).append("x").append(st.getAmount());
+            }
+            String payload = "CRAFTER_STATE:" + this.baseModule.worldX + ":" + this.baseModule.worldY + ":" + this.building + ":" + this.buildTimer + ":" + q.toString() + ":" + c.toString();
+            NetworkHelper.sendPayload(this.baseModule.world.gameScreen, payload);
+        }
+        catch (Exception ignored) {
+        }
+    }
+
+    public static void applyNetworkState(World world, int tileX, int tileY, boolean isBuilding, float timer, String queueStr, String collectStr) {
+        if (world == null) {
+            return;
+        }
+        try {
+            try {
+                world.ensureChunkLoadedForNetwork(tileX, tileY);
+            }
+            catch (Exception ignored) {
+            }
+            Tile t = world.getTile(tileX, tileY);
+            if (!(t instanceof BaseModule)) {
+                return;
+            }
+            BaseModule bm = (BaseModule)t;
+            ItemCrafter ic = null;
+            for (Behavior b : bm.behaviorList) {
+                if (b instanceof ItemCrafter) {
+                    ic = (ItemCrafter)b;
+                    break;
+                }
+            }
+            if (ic == null) {
+                return;
+            }
+            int prevCollectCount = 0;
+            int newCollectCount = 0;
+            suppressNetSync = true;
+            try {
+                for (int i = 0; i < ic.itemsToCollect.size; ++i) {
+                    ItemStack st = ic.itemsToCollect.get(i);
+                    if (st != null) {
+                        prevCollectCount += st.getAmount();
+                    }
+                }
+                ic.buildQueue.clear();
+                ic.spentItemBufferList.clear();
+                if (queueStr != null && queueStr.length() > 0) {
+                    for (String part : queueStr.split(",")) {
+                        if (part == null || part.trim().length() == 0) continue;
+                        ItemData itemData = ic.getBuildableItem(part.trim());
+                        if (itemData == null) continue;
+                        ic.buildQueue.add(itemData);
+                        Array<ItemStack> buf = new Array<ItemStack>();
+                        if (itemData.requires != null) {
+                            for (RecipieRequirement r : itemData.requires) {
+                                buf.add(new ItemStack(r.id, r.quantity));
+                            }
+                        }
+                        ic.spentItemBufferList.add(buf);
+                    }
+                }
+                ic.itemsToCollect.clear();
+                if (collectStr != null && collectStr.length() > 0) {
+                    for (String part : collectStr.split(",")) {
+                        if (part == null || part.trim().length() == 0) continue;
+                        String[] kv = part.trim().split("x", 2);
+                        String itemId = kv[0];
+                        int amt = 1;
+                        if (kv.length >= 2) {
+                            try {
+                                amt = Math.max(1, Integer.parseInt(kv[1]));
+                            }
+                            catch (Exception ignored) {
+                            }
+                        }
+                        try {
+                            ic.itemsToCollect.add(new ItemStack(ItemFactory.getInstance().createItem(itemId), amt));
+                        }
+                        catch (Exception ignored) {
+                        }
+                    }
+                }
+                for (int i = 0; i < ic.itemsToCollect.size; ++i) {
+                    ItemStack st = ic.itemsToCollect.get(i);
+                    if (st != null) {
+                        newCollectCount += st.getAmount();
+                    }
+                }
+                ic.building = isBuilding && ic.buildQueue.size > 0;
+                ic.buildTimer = ic.building ? timer : 0.0f;
+                ic.showFinishedIcon(ic.itemsToCollect.size > 0);
+            }
+            finally {
+                suppressNetSync = false;
+            }
+            ic.setChanged();
+            if (ic instanceof GreenHouseItemCrafter) {
+                try {
+                    ic.showFinishedIcon(ic.itemsToCollect.size > 0);
+                }
+                catch (Exception ignored) {
+                }
+            }
+            ic.notifyObservers(newCollectCount > prevCollectCount ? "finishedBuilding" : "updatedBuildQueue");
+        }
+        catch (Exception ignored) {
+        }
+    }
 
     public boolean isBuilding() {
         return this.building;
@@ -131,8 +297,21 @@ implements Behavior {
     @Override
     public void update(float delta) {
         if (this.building && this.buildQueue.size >= 1) {
-            if (this.hasBaseRequirementsForBuilding()) {
+            boolean isGreenHouse = this instanceof GreenHouseItemCrafter;
+            boolean isMpClient = Server.getActiveServer() == null
+                && this.baseModule != null
+                && this.baseModule.world != null
+                && this.baseModule.world.gameScreen != null
+                && this.baseModule.world.gameScreen.client instanceof Client;
+            if ((!isGreenHouse || !isMpClient) && this.hasBaseRequirementsForBuilding()) {
                 this.buildTimer += delta * this.buildSpeedMultiplier;
+            }
+            if (isGreenHouse && !isMpClient && Server.getActiveServer() != null) {
+                this.netGrowthSyncTimer += delta;
+                if (this.netGrowthSyncTimer >= 1.5f) {
+                    this.netGrowthSyncTimer = 0.0f;
+                    this.sendNetworkState();
+                }
             }
             while (this.buildQueue.size > 0 && this.buildTimer >= this.buildQueue.get((int)0).craftTime) {
                 float tempBuildTimer = this.buildTimer - this.buildQueue.get((int)0).craftTime;
@@ -215,9 +394,6 @@ implements Behavior {
 
     public boolean hasResources(ArrayList<ItemStack> ingredientsAvailable, ItemData itemData) {
         boolean result = true;
-        if (MoonBase.getCurrentMission().missionType == Mission.MissionTypes.creative) {
-            return true;
-        }
         if (ingredientsAvailable.size() > 0) {
             for (RecipieRequirement r : itemData.requires) {
                 boolean hasEnough = false;
@@ -326,6 +502,7 @@ implements Behavior {
             System.out.println("ItemCrafter: Build queue full");
         }
         this.building = this.buildQueue.size > 0;
+        this.sendNetworkState();
     }
 
     public void addItemToBuildQueue(ItemData itemData, ArrayList<ItemStack> resourcePool) {
@@ -339,6 +516,7 @@ implements Behavior {
             System.out.println("ItemCrafter: Build queue full");
         }
         this.building = this.buildQueue.size > 0;
+        this.sendNetworkState();
     }
 
     public void finishedBuilding() {
@@ -369,6 +547,7 @@ implements Behavior {
         this.showFinishedIcon(true);
         this.setChanged();
         this.notifyObservers("finishedBuilding");
+        this.sendNetworkState();
     }
 
     public void showFinishedIcon(boolean visible) {
@@ -407,6 +586,7 @@ implements Behavior {
             }
             this.setChanged();
             this.notifyObservers("updatedBuildQueue");
+            this.sendNetworkState();
         }
     }
 
@@ -417,13 +597,17 @@ implements Behavior {
     }
 
     public ItemStack collectItem(int index) {
+        if (index < 0 || index >= this.itemsToCollect.size) {
+            return null;
+        }
         ItemStack itemStack = this.itemsToCollect.get(index);
-        this.itemsToCollect.removeIndex(0);
+        this.itemsToCollect.removeIndex(index);
         if (this.itemsToCollect.size == 0) {
             this.showFinishedIcon(false);
         }
         this.setChanged();
         this.notifyObservers();
+        this.sendNetworkState();
         return itemStack;
     }
 
@@ -432,14 +616,19 @@ implements Behavior {
         this.consolidateFinished();
         this.itemsToCollect.reverse();
         for (int i = this.itemsToCollect.size - 1; i >= 0; --i) {
-            System.out.println("ItemCrafter: trying to collect item: " + this.itemsToCollect.get((int)i).item.getName());
-            int roomToHold = this.playerInventory.getSpaceAvailableFor(this.itemsToCollect.get(i).getId());
+            ItemStack st = this.itemsToCollect.get(i);
+            if (st == null || st.getAmount() <= 0) {
+                this.itemsToCollect.removeIndex(i);
+                continue;
+            }
+            System.out.println("ItemCrafter: trying to collect item: " + st.item.getName());
+            int roomToHold = this.playerInventory.getSpaceAvailableFor(st.getId());
             MoonBase.log("-----------------");
             MoonBase.log("room to hold = " + roomToHold);
             if (roomToHold >= 1) {
-                MoonBase.achievementAdapter.collectCraftedItem(this.itemsToCollect.get(i).getId());
-                this.player.collect(this.itemsToCollect.get(i));
-                if (this.itemsToCollect.get(i).getAmount() != 0) continue;
+                MoonBase.achievementAdapter.collectCraftedItem(st.getId());
+                this.player.collect(st);
+                if (st.getAmount() != 0) continue;
                 this.itemsToCollect.removeIndex(i);
                 continue;
             }
@@ -452,6 +641,7 @@ implements Behavior {
         }
         this.setChanged();
         this.notifyObservers();
+        this.sendNetworkState();
         return canCollect;
     }
 
@@ -512,4 +702,3 @@ implements Behavior {
         }
     }
 }
-

@@ -9,13 +9,17 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Array;
 import com.cairn4.moonbase.BaseResources;
+import com.cairn4.moonbase.Client;
 import com.cairn4.moonbase.Item;
 import com.cairn4.moonbase.ItemData;
 import com.cairn4.moonbase.ItemFactory;
 import com.cairn4.moonbase.ItemStack;
 import com.cairn4.moonbase.MoonBase;
+import com.cairn4.moonbase.MultiplayerNetworkHelper;
+import com.cairn4.moonbase.NetworkHelper;
 import com.cairn4.moonbase.Player;
 import com.cairn4.moonbase.RecipieRequirement;
+import com.cairn4.moonbase.Server;
 import com.cairn4.moonbase.entities.ItemPickup;
 import com.cairn4.moonbase.tiles.BaseModule;
 import com.cairn4.moonbase.tiles.CraftingBot;
@@ -23,9 +27,12 @@ import com.cairn4.moonbase.tiles.Tile;
 import com.cairn4.moonbase.tiles.behaviors.Behavior;
 import com.cairn4.moonbase.tiles.behaviors.ItemCrafter;
 import com.cairn4.moonbase.tiles.behaviors.ItemStorageBehavior;
+import com.cairn4.moonbase.ui.StorageUI;
 import com.cairn4.moonbase.worlddata.BehaviorData;
 import com.cairn4.moonbase.worlddata.CraftingBonusData;
 import com.cairn4.moonbase.worlddata.WorkOrderData;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Observable;
 
@@ -83,8 +90,89 @@ implements Behavior {
         this.workQueueData.clear();
     }
 
+    private void syncStorage(ItemStorageBehavior s) {
+        try {
+            if (s == null || s.baseModule == null || s.baseModule.world == null || s.baseModule.world.gameScreen == null) {
+                return;
+            }
+            String payload = MultiplayerNetworkHelper.buildBaseInvSync(s.baseModule, s);
+            if (payload != null) {
+                NetworkHelper.sendPayload(s.baseModule.world.gameScreen, payload);
+            }
+            StorageUI.refreshIfActive(s.baseModule.worldX, s.baseModule.worldY);
+        }
+        catch (Exception ignored) {
+        }
+    }
+
+    public void broadcastWorkQueue() {
+        try {
+            if (MultiplayerNetworkHelper.suppressTileStateNetSync) {
+                return;
+            }
+            if (this.baseModule == null || this.baseModule.world == null || this.baseModule.world.gameScreen == null) {
+                return;
+            }
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < this.workQueue.size(); ++i) {
+                WorkOrder wo = this.workQueue.get(i);
+                if (wo == null || wo.readyToRemove) continue;
+                if (sb.length() > 0) {
+                    sb.append(';');
+                }
+                sb.append(wo.itemId == null ? "" : wo.itemId).append('=').append(wo.quantity);
+            }
+            String encoded = URLEncoder.encode(sb.toString(), "UTF-8");
+            NetworkHelper.sendPayload(
+                this.baseModule.world.gameScreen,
+                "TILE_STATE:" + this.baseModule.worldX + ":" + this.baseModule.worldY + ":CRAFTBOT:" + encoded
+            );
+        }
+        catch (Exception ignored) {
+        }
+    }
+
+    public void applyNetworkWorkQueue(String encoded) {
+        boolean prev = MultiplayerNetworkHelper.suppressTileStateNetSync;
+        MultiplayerNetworkHelper.suppressTileStateNetSync = true;
+        try {
+            String decoded = encoded == null ? "" : URLDecoder.decode(encoded, "UTF-8");
+            this.workQueue.clear();
+            if (decoded.length() > 0) {
+                for (String part : decoded.split(";")) {
+                    int eq = part.indexOf('=');
+                    if (eq <= 0) continue;
+                    String itemId = part.substring(0, eq);
+                    int qty = 0;
+                    try {
+                        qty = Integer.parseInt(part.substring(eq + 1));
+                    }
+                    catch (Exception ignored) {
+                    }
+                    if (this.workQueue.size() < maxJobs - 1) {
+                        this.workQueue.add(new WorkOrder(itemId, qty));
+                    }
+                }
+            }
+            this.setChanged();
+            this.notifyObservers(ADD_REMOVE_JOB_MSG);
+        }
+        catch (Exception ignored) {
+        }
+        finally {
+            MultiplayerNetworkHelper.suppressTileStateNetSync = prev;
+        }
+    }
+
     @Override
     public void update(float delta) {
+        if (Server.getActiveServer() == null
+            && this.baseModule != null
+            && this.baseModule.world != null
+            && this.baseModule.world.gameScreen != null
+            && this.baseModule.world.gameScreen.client instanceof Client) {
+            return;
+        }
         this.checkWorkOrders();
         if (this.baseModule.hasPower) {
             this.stepTimer += delta;
@@ -101,9 +189,11 @@ implements Behavior {
                     if (this.itemsHoldingForOrder != null) {
                         ItemData id = ItemFactory.getItemData(this.itemsHoldingForOrder.itemId);
                         if (this.itemsHoldingForOrder.craftingIn.hasResources(this.itemsHolding, id)) {
-                            this.itemsHoldingForOrder.craftingIn.addItemToBuildQueue(id, this.itemsHolding);
-                            this.itemsHolding.clear();
-                            this.itemsHoldingForOrder = null;
+                            if (!this.itemsHoldingForOrder.craftingIn.isQueueFull()) {
+                                this.itemsHoldingForOrder.craftingIn.addItemToBuildQueue(id, this.itemsHolding);
+                                this.itemsHolding.clear();
+                                this.itemsHoldingForOrder = null;
+                            }
                         } else {
                             this.grabIngredientsFromStorage(this.itemsHoldingForOrder);
                             this.stepTimer = 0.0f;
@@ -162,6 +252,13 @@ implements Behavior {
                     float totalBaseWater = this.baseModule.getBaseGroup().getTotalWaterStored();
                     if (!(totalBaseWater >= 60.0f)) continue;
                     this.baseModule.getBaseGroup().consumeResource(60.0f, BaseResources.water, Float.valueOf(this.baseModule.getBaseGroup().getTotalWaterStored()));
+                    try {
+                        if (this.baseModule.world != null) {
+                            this.baseModule.world.mpBaseResDirty = true;
+                        }
+                    }
+                    catch (Exception ignored) {
+                    }
                     ItemStack waterStack = new ItemStack("drink-water", 1);
                     this.itemsHolding.add(waterStack);
                     MoonBase.log("drink-water added to bot's item holding");
@@ -169,6 +266,10 @@ implements Behavior {
             }
             if ((totalNeeded = r.quantity - this.getTotalHolding(r.id)) > 0) {
                 for (ItemStorageBehavior s : this.storageBehaviorList) {
+                    if (totalNeeded <= 0) {
+                        break;
+                    }
+                    boolean modified = false;
                     for (int stackIndex = s.itemList.size() - 1; stackIndex >= 0; --stackIndex) {
                         ItemStack movingStack;
                         ItemStack stack = s.itemList.get(stackIndex);
@@ -181,6 +282,7 @@ implements Behavior {
                             this.itemsHolding.add(movingStack);
                             totalNeeded -= movingStack.getAmount();
                             s.remove(stackIndex);
+                            modified = true;
                             continue;
                         }
                         this.addThought("Grabbing ingredient " + totalNeeded + " x " + wo.itemId);
@@ -188,10 +290,17 @@ implements Behavior {
                         this.itemsHolding.add(movingStack);
                         stack.remove(totalNeeded);
                         totalNeeded -= movingStack.getAmount();
+                        modified = true;
                         s.removeEmpties();
                         break;
                     }
-                    s.removeEmpties();
+                    if (modified) {
+                        s.removeEmpties();
+                        this.syncStorage(s);
+                    }
+                    if (totalNeeded <= 0) {
+                        break;
+                    }
                 }
                 continue;
             }
@@ -249,6 +358,7 @@ implements Behavior {
         if (deletedJob) {
             this.setChanged();
             this.notifyObservers(ADD_REMOVE_JOB_MSG);
+            this.broadcastWorkQueue();
         }
     }
 
@@ -452,6 +562,7 @@ implements Behavior {
                     isb.addTo(collectedItem);
                     this.baseModule.animateArm(collectedItem.getId(), ic.baseModule, isb.baseModule);
                     this.fetchBonusItems(collectedItem, isb);
+                    this.syncStorage(isb);
                     return true;
                 }
             }
@@ -485,6 +596,7 @@ implements Behavior {
             this.workQueue.add(wo);
             this.setChanged();
             this.notifyObservers(ADD_REMOVE_JOB_MSG);
+            this.broadcastWorkQueue();
             return wo;
         }
         return null;
@@ -505,6 +617,7 @@ implements Behavior {
         }
         this.setChanged();
         this.notifyObservers(ADD_REMOVE_JOB_MSG);
+        this.broadcastWorkQueue();
     }
 
     public class WorkOrder {
@@ -551,4 +664,3 @@ implements Behavior {
         }
     }
 }
-
