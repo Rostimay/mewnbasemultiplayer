@@ -226,7 +226,8 @@ public class PlayerInventory {
 
     public void dropItem() {
         if (!this.itemList.isEmpty()) {
-            ItemStack stack = this.getSelectedItem(); 
+            ItemStack stack = this.getSelectedItem();
+            String droppedId = stack.getId();
             GridPoint2 localPos = new GridPoint2(0, 0);
             localPos = World.convertWorldToLocal(localPos, this.player.x, this.player.y);
             if (this.player.world.isTileEmpty(this.player.x, this.player.y)) {
@@ -235,9 +236,7 @@ public class PlayerInventory {
                 try {
                     int wx = (int)this.player.x;
                     int wy = (int)this.player.y;
-                    int amt = 1;
-                    try { amt = stack.getAmount(); } catch (Exception ignored) {}
-                    String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + stack.getId() + ":" + amt;
+                    String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + droppedId + ":1";
                     com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
                 } catch (Exception ignored) {}
             } else if (stack.item.canStackMultiples()) {
@@ -251,6 +250,12 @@ public class PlayerInventory {
                             MoonBase.debug("PlayerInventory: Item dropped into existing pile");
                             stack.remove(1);
                             this.dropItemSoundFx();
+                            try {
+                                int wx = (int)this.player.x;
+                                int wy = (int)this.player.y;
+                                String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + droppedId + ":1";
+                                com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
+                            } catch (Exception ignored) {}
                         }
                     } else {
                         MoonBase.debug("PlayerInventory: Item pile here doesn't match");
@@ -268,6 +273,8 @@ public class PlayerInventory {
         if (this.itemList.size() > 0) {
             ItemStack i = this.getSelectedItem();
             if (i != null) {
+                String droppedId = i.getId();
+                int droppedAmt = i.getAmount();
                 if (this.getEquippedItem() == i) {
                     this.equipItem();
                 }
@@ -277,20 +284,14 @@ public class PlayerInventory {
                     this.removeItem(this.getSelectedIndex());
                     new ItemPile(this.player.world, this.player.getCurrentChunk(), localPos.x, localPos.y, i);
                     this.dropItemSoundFx();
-                    try {
-                        int wx = (int)this.player.x;
-                        int wy = (int)this.player.y;
-                        int amt = 1; try { amt = i.getAmount(); } catch (Exception ignored) {}
-                        String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + i.getId() + ":" + amt;
-                        com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
-                    } catch (Exception ignored) {}
-                                try {
-                                    int wx = (int)this.player.x;
-                                    int wy = (int)this.player.y;
-                                    int amt = 1; try { amt = i.getAmount(); } catch (Exception ignored) {}
-                                    String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + i.getId() + ":" + amt;
-                                    com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
-                                } catch (Exception ignored) {}
+                    if (droppedAmt > 0) {
+                        try {
+                            int wx = (int)this.player.x;
+                            int wy = (int)this.player.y;
+                            String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + droppedId + ":" + droppedAmt;
+                            com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
+                        } catch (Exception ignored) {}
+                    }
                     MoonBase.debug("PlayerInventory: Space clear, dropping item into a new pile");
                 } else if (i.item.canStackMultiples()) {
                     Tile tile = this.player.world.getTile(this.player.x, this.player.y);
@@ -300,6 +301,7 @@ public class PlayerInventory {
                             int maxStackAmount = i.getMaxCarry();
                             int spaceAvailable = maxStackAmount - itemPile.getItem().getAmount();
                             if (itemPile.getItem().getAmount() < maxStackAmount) {
+                                int moved = Math.min(i.getAmount(), spaceAvailable);
                                 if (i.getAmount() > spaceAvailable) {
                                     int amountToMove = spaceAvailable;
                                     i.remove(amountToMove);
@@ -309,12 +311,14 @@ public class PlayerInventory {
                                     this.removeItem(this.getSelectedIndex());
                                 }
                                 this.dropItemSoundFx();
+                                if (moved > 0) {
                                     try {
                                         int wx = (int)this.player.x;
                                         int wy = (int)this.player.y;
-                                        String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + i.getId();
+                                        String payload = "ITEM_DROP:" + wx + ":" + wy + ":" + droppedId + ":" + moved;
                                         com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
                                     } catch (Exception ignored) {}
+                                }
                                 MoonBase.debug("PlayerInventory: Item dropped into existing pile");
                             }
                         } else {
@@ -401,6 +405,8 @@ public class PlayerInventory {
         try {
             String itemId = stack.getId();
             int itemAmount = stack.getAmount();
+            int placedX = worldX;
+            int placedY = worldY;
             GridPoint2 localPos = new GridPoint2(0, 0);
             localPos = World.convertWorldToLocal(localPos, worldX, worldY);
             if (this.player.world.isTileEmpty(worldX, worldY)) {
@@ -425,12 +431,14 @@ public class PlayerInventory {
                         GridPoint2 l2 = new GridPoint2(0,0);
                         l2 = World.convertWorldToLocal(l2, adj.x, adj.y);
                         new ItemPile(this.player.world, this.player.getCurrentChunk(), l2.x, l2.y, stack);
+                        placedX = adj.x;
+                        placedY = adj.y;
                     }
                 }
             }
             this.dropItemSoundFx();
             try {
-                String payload = "ITEM_DROP:" + worldX + ":" + worldY + ":" + itemId + ":" + itemAmount;
+                String payload = "ITEM_DROP:" + placedX + ":" + placedY + ":" + itemId + ":" + itemAmount;
                 com.cairn4.moonbase.NetworkHelper.sendPayload(this.player.world.gameScreen, payload);
             } catch (Exception ignored) {}
         } catch (Exception ignored) {}
