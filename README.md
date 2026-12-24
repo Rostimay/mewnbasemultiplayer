@@ -1,10 +1,10 @@
 # MewnBase Multiplayer (Fork) + MewnBase Launcher
 
-> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix51`).
+> В дополнение к лаунчеру, модам сложности и автобэкапам, этот репозиторий является **форком мультиплеера [`rainbownyashka/mewnbasemultiplayer`](https://github.com/rainbownyashka/mewnbasemultiplayer)** с серией исправлений для стабильного COOP-выживания (`v1.0.4-fix1` – `v1.0.4-fix52`).
 
 ## Что внутри
 
-- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix51 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
+- **Форк COOP-мода `MewnBaseMP`** (`dist/app/patches/MewnBaseMP-v1.0.4-1.0.2.zip`, текущая версия **`v1.0.4-fix52 (1.0.2)`**) поверх ванильной MewnBase `1.0.2`.
 - **MewnBase Launcher v5.2** (`dist/MewnBase Launcher.exe`) — минималистичный лаунчер с интерфейсом Black Graphite / Liquid Glass:
   - Автоматический патчинг из чистого резервного `desktop-1.0.jar.vanilla.bak`
   - 5 режимов сложности (`easy`, `medium`, `hard`, `nightmare`, `hell`)
@@ -76,6 +76,7 @@
 - **fix49:** Хотфикс вылета при нажатии **MULTIPLAYER** (`GdxRuntimeException: No Drawable... registered with name: white`): в `MultiplayerConfigMenu` и `CatCustomizePopup` добавлен безопасный метод `getSolidWhiteDrawable()` с fallback на `"rect"` и программную `1×1` белую текстуру.
 - **fix50:** (1) **Локальное применение скина клиента при входе** (`Client.sendSelfAppearanceAndSpawn` теперь вызывает `player.setCustomizationOptions(...)` и для самого клиента, а не только рассылает скин хосту); (2) **Списание семян при посадке** в `GreenHouse` и `GardenPatch` (гарантированный `consumeItem(itemStack, 1)` вне креатива + авто-подстановка `this.player`); (3) **Полная синхронизация теплиц и уличных грядок** — полив (`TILE_ACTION:water_plant`), дождь только от хоста, рост растений авторитетно на хосте с рассылкой `CRAFTER_STATE` каждые `1.5s`, синхронизация иконки готового урожая (`showFinishedIcon`), сохранены `isPersonalWorkbench()` (`fix46`) и `fix48`.
 - **fix51 (полный аудит всех блоков/сущностей/модов):** (1) **`WideSolar`** добавлен в исключения `handleBaseResSync` (нет ложной иконки питания); (2) **`CraftingBotBehavior`** переведён в Host-authoritative режим (исключён дюп от дронов-крафтеров); (3) **`RepairDroneBase`** запускает ремонтных дронов только на хосте; (4) **`ItemRecycler`/`Recycler`** синхронизируется через `TILE_STATE:RECYCLER` и работает авторитетно на хосте; (5) **`CommsTower` и `MiningRig`** переведены на `soundPaused` (убрано «тарахтение» звука при 60Hz `pause/resume`); (6) **`VehicleTrailer`** синхронизирует покраску (`VEH_PAINT`) и сцепку/отцепку (`VEH_HITCH`); (7) **`Explosive` (TNT)** наносит урон только на хосте; (8) **`BaseFire`** считает урон, распространение и расход O₂ только на хосте; (9) **`WeatherManager.spawnLightningBolts()`** выполняется только на хосте. Подтверждено отсутствие конфликтов между `Difficulty_Mods` (только JSON/atlas данные) и Java-патчами COOP.
+- **fix52 (автосборщик `CraftingBot`):** (1) **Синхронизация задач (`workQueue`)** — добавление, изменение и удаление заказов через `TILE_STATE:CRAFTBOT` (обновляется в `CraftingBotUI` у обоих игроков); (2) **Синхронизация ящиков** при заборе ингредиентов и выкладке готовых/бонусных предметов (`syncStorage` → `BASE_INV_SYNC` + `StorageUI.refreshIfActive`); (3) **Флаг расхода воды** `mpBaseResDirty = true` при использовании воды базы на рецепты; (4) **Синхронизация анимации руки** (`TILE_ACTION:BOT_ARM`) на клиенте. Логика `CraftingBotBehavior.update()` выполняется строго на хосте.
 
 ## Как публиковать новые обновления
 
