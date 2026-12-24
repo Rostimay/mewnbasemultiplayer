@@ -610,7 +610,7 @@ public class TerrainGen {
         float value = 0.0f;
         for (int i = 0; i < 3; ++i) {
             value += (float)SimplexNoise.noise((float)worldX * layerF, (float)worldY * layerF) * weight;
-            value = MathUtils.clamp(value + this.altitudeBias, -1.0f, 1.0f);
+            value = MathUtils.clamp(value, -1.0f, 1.0f);
             layerF *= 3.5f;
             weight *= 0.5f;
         }
@@ -768,7 +768,7 @@ public class TerrainGen {
                     if (distanceMod != null) {
                         noise[x][y] = distanceMod.distanceMod(x, y, noise[x][y]);
                     }
-                    noise[x][y] = MathUtils.clamp(noise[x][y] + altitudeBias, -1.0f, 1.0f);
+                    noise[x][y] = MathUtils.clamp(distanceMod != null ? noise[x][y] + this.altitudeBias : noise[x][y], -1.0f, 1.0f);
                     if (noise[x][y] < this.mingen) {
                         this.mingen = noise[x][y];
                     }
