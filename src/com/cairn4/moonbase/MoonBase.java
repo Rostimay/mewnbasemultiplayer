@@ -152,8 +152,6 @@ implements Telegraph {
     private static Boolean cursorVisible;
     private static float cursorReapplyTimer = 0.0f;
     private static int cursorReapplyCount = 0;
-    private int startupFullscreenBounceStage = 0;
-    private float startupFullscreenBounceTimer = 0.0f;
 
     private static String sanitizeNick(String s) {
         if (s == null) {
@@ -886,10 +884,10 @@ implements Telegraph {
         try {
             if (cursorVisible != null && cursorVisible.booleanValue()) {
                 Gdx.input.setCursorCatched(false);
-                Cursor target = (cursorState != null && cursorState.booleanValue()) ? cursorInteract : cursorNormal;
-                if (target != null) {
-                    Gdx.graphics.setCursor(target);
-                }
+                Cursor.SystemCursor sys = (cursorState != null && cursorState.booleanValue())
+                        ? Cursor.SystemCursor.Hand
+                        : Cursor.SystemCursor.Arrow;
+                Gdx.graphics.setSystemCursor(sys);
             } else if (cursorHidden != null) {
                 Gdx.graphics.setCursor(cursorHidden);
             }
@@ -906,21 +904,26 @@ implements Telegraph {
         if (cursorVisible != null && cursorVisible.booleanValue()) {
             if (interact) {
                 if (cursorState == null || !cursorState.booleanValue()) {
-                    if (cursorInteract != null) {
-                        Gdx.graphics.setCursor(cursorInteract);
-                    }
                     cursorState = true;
+                    Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Hand);
                 }
             } else if (cursorState == null || cursorState.booleanValue()) {
-                if (cursorNormal != null) {
-                    Gdx.graphics.setCursor(cursorNormal);
-                }
                 cursorState = false;
+                Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow);
             }
         }
     }
 
     public static void setCursorVisible(boolean show) {
+        if (!show) {
+            try {
+                if (SettingsLoader.getInstance() != null
+                        && SettingsLoader.getInstance().settingsData != null
+                        && !SettingsLoader.getInstance().settingsData.USE_CONTROLLER) {
+                    show = true;
+                }
+            } catch (Exception ignored) {}
+        }
         cursorVisible = show;
         MoonBase.applyActiveCursor();
     }
@@ -946,34 +949,6 @@ implements Telegraph {
                 cursorReapplyTimer = 0.25f;
             }
         }
-        if (this.startupFullscreenBounceStage > 0) {
-            this.startupFullscreenBounceTimer -= Gdx.graphics.getDeltaTime();
-            if (this.startupFullscreenBounceTimer <= 0.0f) {
-                if (this.startupFullscreenBounceStage == 1) {
-                    if (SettingsLoader.getInstance().settingsData.FULL_SCREEN && Gdx.graphics.isFullscreen()) {
-                        try {
-                            Gdx.graphics.setWindowedMode(SCREEN_WIDTH, SCREEN_HEIGHT);
-                            this.startupFullscreenBounceStage = 2;
-                            this.startupFullscreenBounceTimer = 0.25f;
-                        } catch (Exception e) {
-                            this.startupFullscreenBounceStage = 0;
-                        }
-                    } else {
-                        this.startupFullscreenBounceStage = 0;
-                    }
-                } else if (this.startupFullscreenBounceStage == 2) {
-                    this.startupFullscreenBounceStage = 0;
-                    try {
-                        if (SettingsLoader.getInstance().settingsData.FULL_SCREEN) {
-                            Graphics.DisplayMode d = Gdx.graphics.getDisplayMode(Gdx.graphics.getPrimaryMonitor());
-                            Gdx.graphics.setFullscreenMode(d);
-                            Gdx.graphics.setVSync(SettingsLoader.getInstance().settingsData.VSYNC);
-                        }
-                    } catch (Exception ignored) {}
-                    MoonBase.scheduleCursorReapply();
-                }
-            }
-        }
         Gdx.gl.glClear(16384);
         super.render();
         if (com.cairn4.moonbase.debug.FrameDiagnostics.ENABLED) {
@@ -993,8 +968,6 @@ implements Telegraph {
             try {
                 Graphics.DisplayMode d = Gdx.graphics.getDisplayMode(Gdx.graphics.getPrimaryMonitor());
                 Gdx.graphics.setFullscreenMode(d);
-                this.startupFullscreenBounceStage = 1;
-                this.startupFullscreenBounceTimer = 0.6f;
             }
             catch (Exception e) {
                 MoonBase.error("Error switching to full screen mode");
