@@ -293,9 +293,11 @@ class LauncherController:
                             }
                         )
                 if res.get("ok") and res.get("restart_required") and res.get("exe_path") and res.get("exe_new_path"):
-                    time.sleep(2.2)
+                    time.sleep(1.5)
                     launch_exe_swap_and_restart(res["exe_path"], res["exe_new_path"], os.getpid())
                     self.shutdown_event.set()
+                    time.sleep(0.4)
+                    os._exit(0)
             except Exception as exc:
                 err_msg = f"Ошибка обновления: {exc}"
                 self.log(err_msg, "error")
