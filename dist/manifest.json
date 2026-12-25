@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.4-fix86 (1.0.2)",
+  "version": "v1.0.4-fix87 (1.0.2)",
   "coop_version": "v1.0.4-fix77 (1.0.2)",
   "files": {
     "Difficulty_Mods/README.md": {
@@ -179,7 +179,7 @@
       "size": 156720
     },
     "app/mewn_config.py": {
-      "sha256": "4ff9d943e8a9fb1ced514a46f2db0447adce41575913ffc47e47372a543bab38",
+      "sha256": "6e0d926e44ed08f58da661da36a60ab9073ca0713483488d6a3a23dbd6b92187",
       "size": 6079
     },
     "app/mewn_launcher_core.py": {
@@ -195,11 +195,11 @@
       "size": 11634
     },
     "app/patches/MewnBaseMP-v1.0.4-1.0.2.zip": {
-      "sha256": "31e11d9787478cd4ead53f08e87ec3fff6f006a6de3b04d7f8fdac93c868ad24",
-      "size": 1067724
+      "sha256": "94181f8901bfaa5251fce71935b5ab7e7bf1dea410b30137d66726dbedd54f72",
+      "size": 1067732
     },
     "app/patches/coop_version.txt": {
-      "sha256": "5d59d852f6a462c5bed0c1f0e65b3f8db0804bbce121ab01c4a929178d60e39b",
+      "sha256": "ca845cd39ad44a45d3b1946e35fe6c045f63450eff17d92fe08406fea874f357",
       "size": 20
     },
     "app/web/icon.png": {
