@@ -131,7 +131,21 @@ extends BaseModule {
     @Override
     public void dropPickup() {
         super.dropPickup();
-        this.drone.selfDestruct();
+        if (this.drone != null) {
+            RepairDrone d = this.drone;
+            this.drone = null;
+            try { d.selfDestruct(); } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    public void destroy() {
+        if (this.drone != null) {
+            RepairDrone d = this.drone;
+            this.drone = null;
+            try { d.selfDestruct(); } catch (Exception ignored) {}
+        }
+        super.destroy();
     }
 
     @Override
