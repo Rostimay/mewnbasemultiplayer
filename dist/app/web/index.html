@@ -34,24 +34,27 @@
 
             <nav class="tabs-pill" id="tabs-pill" role="tablist">
                 <span class="tab-glider" id="tab-glider" aria-hidden="true"></span>
-                <button class="tab-btn active" data-tab="launch" role="tab" aria-selected="true">
+                <button class="tab-btn active" data-tab="launch" role="tab" aria-selected="true" data-i18n="tab_launch">
                     Игра
                 </button>
                 <button class="tab-btn" data-tab="saves" role="tab" aria-selected="false">
-                    Сейвы
+                    <span data-i18n="tab_saves">Сейвы</span>
                     <span class="tab-badge" id="badge-backups">0</span>
                 </button>
-                <button class="tab-btn" data-tab="coop" role="tab" aria-selected="false">
+                <button class="tab-btn" data-tab="coop" role="tab" aria-selected="false" data-i18n="tab_coop">
                     COOP
                 </button>
-                <button class="tab-btn" data-tab="logs" role="tab" aria-selected="false">
+                <button class="tab-btn" data-tab="logs" role="tab" aria-selected="false" data-i18n="tab_logs">
                     Логи
                 </button>
             </nav>
 
-            <div class="status-pill ok" id="pill-state">
-                <span class="status-dot"></span>
-                <span id="pill-state-text">Готов</span>
+            <div class="topbar-right">
+                <button type="button" class="lang-switch-btn glass-track" id="btn-lang-switch" title="Switch language">RU</button>
+                <div class="status-pill ok" id="pill-state">
+                    <span class="status-dot"></span>
+                    <span id="pill-state-text">Готов</span>
+                </div>
             </div>
         </header>
 
@@ -60,10 +63,10 @@
             <section class="tab-panel active" id="tab-launch">
                 <div class="alert-banner hidden" id="cloud-alert">
                     <div class="alert-body">
-                        <strong>Риск потери сохранений</strong>
+                        <strong data-i18n="cloud_alert_title">Риск потери сохранений</strong>
                         <p id="cloud-alert-text"></p>
                     </div>
-                    <button class="btn btn-glass btn-sm" id="btn-goto-saves">Сейвы</button>
+                    <button class="btn btn-glass btn-sm" id="btn-goto-saves" data-i18n="tab_saves">Сейвы</button>
                 </div>
 
                 <div class="difficulty-grid" id="difficulty-grid"></div>
@@ -73,8 +76,8 @@
                         <input type="checkbox" id="toggle-hardcore">
                         <span class="toggle-track"><span class="toggle-thumb"></span></span>
                         <span class="toggle-info">
-                            <strong>Хардкор</strong>
-                            <small>Удаление сейва при смерти</small>
+                            <strong data-i18n="hardcore_title">Хардкор</strong>
+                            <small data-i18n="hardcore_desc">Удаление сейва при смерти</small>
                         </span>
                     </label>
 
@@ -82,7 +85,7 @@
                         <input type="checkbox" id="toggle-autobackup">
                         <span class="toggle-track"><span class="toggle-thumb"></span></span>
                         <span class="toggle-info">
-                            <strong>Автобэкап в ZIP</strong>
+                            <strong data-i18n="autobackup_title">Автобэкап в ZIP</strong>
                             <small id="autobackup-hint">Каждые 5 мин и после выхода</small>
                         </span>
                     </label>
@@ -90,10 +93,10 @@
 
                 <div class="launch-actions">
                     <button class="btn btn-primary glass-track" id="btn-launch">
-                        <span>Запустить игру</span>
+                        <span data-i18n="btn_launch">Запустить игру</span>
                     </button>
                     <button class="btn btn-glass glass-track" id="btn-launch-vanilla">
-                        <span>Ванилла</span>
+                        <span data-i18n="btn_vanilla">Ванилла</span>
                     </button>
                 </div>
             </section>
@@ -102,17 +105,17 @@
             <section class="tab-panel" id="tab-saves">
                 <div class="lg-panel backup-controls">
                     <div class="control-group">
-                        <label class="field-label" for="select-interval">Интервал</label>
+                        <label class="field-label" for="select-interval" data-i18n="label_interval">Интервал</label>
                         <select id="select-interval" class="select">
-                            <option value="3">3 мин</option>
-                            <option value="5">5 мин</option>
-                            <option value="10">10 мин</option>
-                            <option value="15">15 мин</option>
-                            <option value="30">30 мин</option>
+                            <option value="3" data-i18n="min_3">3 мин</option>
+                            <option value="5" data-i18n="min_5">5 мин</option>
+                            <option value="10" data-i18n="min_10">10 мин</option>
+                            <option value="15" data-i18n="min_15">15 мин</option>
+                            <option value="30" data-i18n="min_30">30 мин</option>
                         </select>
                     </div>
                     <div class="control-group">
-                        <label class="field-label" for="select-max-backups">Лимит на мир</label>
+                        <label class="field-label" for="select-max-backups" data-i18n="label_limit">Лимит на мир</label>
                         <select id="select-max-backups" class="select">
                             <option value="10">10 ZIP</option>
                             <option value="20">20 ZIP</option>
@@ -120,18 +123,18 @@
                         </select>
                     </div>
                     <div class="control-buttons">
-                        <button class="btn btn-primary btn-sm glass-track" id="btn-backup-all"><span>Бэкап сейчас</span></button>
-                        <button class="btn btn-glass btn-sm glass-track" id="btn-open-backups"><span>Папка ZIP</span></button>
-                        <button class="btn btn-glass btn-sm glass-track" id="btn-refresh-worlds"><span>Обновить</span></button>
+                        <button class="btn btn-primary btn-sm glass-track" id="btn-backup-all"><span data-i18n="btn_backup_now">Бэкап сейчас</span></button>
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-open-backups"><span data-i18n="btn_zip_folder">Папка ZIP</span></button>
+                        <button class="btn btn-glass btn-sm glass-track" id="btn-refresh-worlds"><span data-i18n="btn_refresh">Обновить</span></button>
                     </div>
                 </div>
 
                 <div class="worlds-grid" id="worlds-grid"></div>
 
                 <div class="section-head">
-                    <h2>Архивы ZIP</h2>
+                    <h2 data-i18n="section_archives">Архивы ZIP</h2>
                     <select id="filter-world" class="select select-sm">
-                        <option value="">Все миры</option>
+                        <option value="" data-i18n="all_worlds">Все миры</option>
                     </select>
                 </div>
 
@@ -139,10 +142,10 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Мир</th>
-                                <th>Дата</th>
-                                <th>Тип</th>
-                                <th>Размер</th>
+                                <th data-i18n="th_world">Мир</th>
+                                <th data-i18n="th_date">Дата</th>
+                                <th data-i18n="th_type">Тип</th>
+                                <th data-i18n="th_size">Размер</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -156,24 +159,24 @@
                 <div class="lg-panel coop-card">
                     <div class="coop-head">
                         <div>
-                            <h2>Кооператив · MewnBaseMP</h2>
-                            <p class="coop-sub">Совместное выживание по TCP (порт 7777). Собирается поверх чистого JAR 1.0.2 с выбранной сложностью.</p>
+                            <h2 data-i18n="coop_title">Кооператив · MewnBaseMP</h2>
+                            <p class="coop-sub" data-i18n="coop_sub">Совместное выживание по TCP (порт 7777). Собирается поверх чистого JAR 1.0.2 с выбранной сложностью.</p>
                         </div>
                         <span class="soon-badge" id="coop-patch-badge">Проверка…</span>
                     </div>
 
                     <div class="coop-features">
                         <div class="coop-feature glass-track">
-                            <strong>Хост (порт 7777)</strong>
-                            <p>В меню игры: MULTIPLAYER → Create Server (7777) → выбрать сохранение.</p>
+                            <strong data-i18n="coop_host_title">Хост (порт 7777)</strong>
+                            <p data-i18n="coop_host_desc">В меню игры: MULTIPLAYER → Create Server (7777) → выбрать сохранение.</p>
                         </div>
                         <div class="coop-feature glass-track">
-                            <strong>Подключение</strong>
-                            <p>MULTIPLAYER → IP хоста (LAN или Radmin VPN) → порт 7777 → Connect.</p>
+                            <strong data-i18n="coop_join_title">Подключение</strong>
+                            <p data-i18n="coop_join_desc">MULTIPLAYER → IP хоста (LAN или Radmin VPN) → порт 7777 → Connect.</p>
                         </div>
                         <div class="coop-feature glass-track">
-                            <strong>Совместимость</strong>
-                            <p>У всех игроков должна быть одинаковая сложность. Автобэкап ZIP защитит мир перед входом.</p>
+                            <strong data-i18n="coop_compat_title">Совместимость</strong>
+                            <p data-i18n="coop_compat_desc">У всех игроков должна быть одинаковая сложность. Автобэкап ZIP защитит мир перед входом.</p>
                         </div>
                     </div>
 
@@ -182,8 +185,8 @@
                             <input type="checkbox" id="toggle-vehicle-push">
                             <span class="toggle-track"><span class="toggle-thumb"></span></span>
                             <span class="toggle-info">
-                                <strong>Толкание и столкновения машин (+2× прочность)</strong>
-                                <small>Плавное толкание пустой (100%) и занятой (50%) техники + удвоенная прочность транспорта</small>
+                                <strong data-i18n="vpush_title">Толкание и столкновения машин (+2× прочность)</strong>
+                                <small data-i18n="vpush_desc">(фановый режим — не использовать для ванильного эффекта) Сильное отталкивание машин друг от друга + удвоенная прочность транспорта</small>
                             </span>
                         </label>
                     </div>
@@ -193,7 +196,7 @@
                             <span id="btn-launch-coop-text">Запустить COOP</span>
                         </button>
                         <button class="btn btn-glass glass-track coop-cta-sec" id="btn-launch-coop-vanilla">
-                            <span>COOP (Ванилла)</span>
+                            <span data-i18n="btn_coop_vanilla">COOP (Ванилла)</span>
                         </button>
                     </div>
                 </div>
@@ -201,8 +204,8 @@
                 <div class="lg-panel sync-card">
                     <div class="sync-head">
                         <div>
-                            <h3>Обновление с GitHub</h3>
-                            <p class="coop-sub">Автоматическая загрузка свежих фиксов COOP, модов сложности и лаунчера из форка <code>Rostimay/mewnbasemultiplayer</code>.</p>
+                            <h3 data-i18n="gh_title">Обновление с GitHub</h3>
+                            <p class="coop-sub" data-i18n="gh_desc">Автоматическая загрузка свежих фиксов COOP, модов сложности и лаунчера из форка Rostimay/mewnbasemultiplayer.</p>
                         </div>
                         <span class="soon-badge" id="github-repo-badge">GitHub</span>
                     </div>
@@ -210,7 +213,7 @@
                     <div class="sync-box">
                         <div class="sync-input-row">
                             <button class="btn btn-primary btn-sm glass-track" id="btn-sync-update">
-                                <span>Обновить с GitHub</span>
+                                <span data-i18n="btn_update_github">Обновить с GitHub</span>
                             </button>
                         </div>
                         <div class="sync-progress hidden" id="sync-progress">
@@ -226,15 +229,15 @@
             <!-- TAB 4: LOGS -->
             <section class="tab-panel" id="tab-logs">
                 <div class="lg-panel tools-bar">
-                    <span class="tools-title">Журнал и сервис</span>
+                    <span class="tools-title" data-i18n="logs_tools_title">Журнал и сервис</span>
                     <div class="control-buttons">
                         <button class="btn btn-glass btn-sm glass-track" id="btn-restore-vanilla">
-                            <span>Откатить ваниллу</span>
+                            <span data-i18n="btn_restore_vanilla">Откатить ваниллу</span>
                         </button>
                         <button class="btn btn-glass btn-sm glass-track" id="btn-open-game">
-                            <span>Папка игры</span>
+                            <span data-i18n="btn_game_folder">Папка игры</span>
                         </button>
-                        <button class="btn btn-ghost btn-sm" id="btn-clear-logs">
+                        <button class="btn btn-ghost btn-sm" id="btn-clear-logs" data-i18n="btn_clear">
                             Очистить
                         </button>
                     </div>
@@ -245,26 +248,26 @@
                         <input type="checkbox" id="toggle-borderless" checked>
                         <span class="toggle-track"><span class="toggle-thumb"></span></span>
                         <span class="toggle-info">
-                            <strong>Без рамок (фикс курсора и мигания)</strong>
-                            <small>Запускает игру в оконном режиме на весь экран без рамок — курсор всегда виден и не мигает</small>
+                            <strong data-i18n="borderless_title">Без рамок (фикс курсора и мигания)</strong>
+                            <small data-i18n="borderless_desc">Запускает игру в оконном режиме на весь экран без рамок — курсор всегда виден и не мигает</small>
                         </span>
                     </label>
                     <label class="sync-toggle" style="display: none; margin-top: 10px;">
                         <input type="checkbox" id="toggle-vehicle-push-2">
                         <span class="toggle-track"><span class="toggle-thumb"></span></span>
                         <span class="toggle-info">
-                            <strong>Толкание и столкновения машин (+2× прочность)</strong>
-                            <small>Плавное толкание пустой (100%) и занятой (50%) техники + удвоенная прочность транспорта</small>
+                            <strong data-i18n="vpush_title">Толкание и столкновения машин (+2× прочность)</strong>
+                            <small data-i18n="vpush_desc">(фановый режим — не использовать для ванильного эффекта) Сильное отталкивание машин друг от друга + удвоенная прочность транспорта</small>
                         </span>
                     </label>
                 </div>
 
                 <div class="lg-panel gamedir-bar">
-                    <label class="field-label" for="input-log-host-ip">Отправка и приём логов (порт 7778)</label>
+                    <label class="field-label" for="input-log-host-ip" data-i18n="logs_net_label">Отправка и приём логов (порт 7778)</label>
                     <div class="sync-input-row">
-                        <input type="text" id="input-log-host-ip" class="glass-input" placeholder="26.x.x.x — IP хоста из Radmin VPN">
+                        <input type="text" id="input-log-host-ip" class="glass-input" data-i18n-placeholder="ph_log_host_ip" placeholder="26.x.x.x — IP хоста из Radmin VPN">
                         <button class="btn btn-primary btn-sm glass-track" id="btn-send-logs">
-                            <span>Отправить логи хосту</span>
+                            <span data-i18n="btn_send_logs">Отправить логи хосту</span>
                         </button>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
@@ -272,8 +275,8 @@
                             <input type="checkbox" id="toggle-auto-send-logs" checked>
                             <span class="toggle-track"><span class="toggle-thumb"></span></span>
                             <span class="toggle-info">
-                                <strong>Авто-отправка логов хосту после вылета / выхода</strong>
-                                <small>Если указан IP хоста (или сохранён в игре), лог улетит хосту автоматически</small>
+                                <strong data-i18n="auto_send_title">Авто-отправка логов хосту после вылета / выхода</strong>
+                                <small data-i18n="auto_send_desc">Если указан IP хоста (или сохранён в игре), лог улетит хосту автоматически</small>
                             </span>
                         </label>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
@@ -281,8 +284,8 @@
                                 <input type="checkbox" id="toggle-receive-friend-logs" checked>
                                 <span class="toggle-track"><span class="toggle-thumb"></span></span>
                                 <span class="toggle-info">
-                                    <strong>Принимать логи от друзей (порт 7778)</strong>
-                                    <small>Сохраняются в <code>app/friend_logs/</code> для быстрой проверки</small>
+                                    <strong data-i18n="recv_logs_title">Принимать логи от друзей (порт 7778)</strong>
+                                    <small data-i18n="recv_logs_desc">Сохраняются в app/friend_logs/ для быстрой проверки</small>
                                 </span>
                             </label>
                             <button class="btn btn-glass btn-sm glass-track" id="btn-open-friend-logs">
@@ -293,27 +296,39 @@
                 </div>
 
                 <div class="lg-panel gamedir-bar">
-                    <label class="field-label" for="input-game-dir">Папка игры</label>
+                    <label class="field-label" for="input-game-dir" data-i18n="label_game_dir">Папка игры</label>
                     <div class="sync-input-row">
                         <input type="text" id="input-game-dir" class="glass-input" placeholder="D:\Steam\steamapps\common\MewnBase">
                         <button class="btn btn-glass btn-sm glass-track" id="btn-save-gamedir">
-                            <span>Сохранить</span>
+                            <span data-i18n="btn_save">Сохранить</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="lg-panel terminal">
                     <div class="terminal-head">
-                        <span>Вывод лаунчера</span>
+                        <span data-i18n="terminal_title">Вывод лаунчера</span>
                         <label class="autoscroll-label">
                             <input type="checkbox" id="toggle-autoscroll" checked>
-                            Автопрокрутка
+                            <span data-i18n="label_autoscroll">Автопрокрутка</span>
                         </label>
                     </div>
                     <div class="terminal-body" id="log-container"></div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- First-launch language picker overlay -->
+    <div class="lang-modal hidden" id="lang-modal" role="dialog" aria-modal="true" aria-label="Language selection">
+        <div class="lang-modal-card lg-panel">
+            <h2>Выберите язык · Choose Language</h2>
+            <p class="coop-sub">Можно изменить в любой момент кнопкой в правом верхнем углу.<br>You can change this anytime using the button in the top-right corner.</p>
+            <div class="lang-modal-actions">
+                <button type="button" class="btn btn-primary glass-track" id="btn-pick-ru"><span>Русский</span></button>
+                <button type="button" class="btn btn-glass glass-track" id="btn-pick-en"><span>English</span></button>
+            </div>
+        </div>
     </div>
 
     <div class="toast-container" id="toast-container"></div>

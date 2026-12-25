@@ -1295,3 +1295,75 @@ html, body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* --- Language Switcher & First-Launch Modal --- */
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lang-switch-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text, #f2f2f3);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.lang-switch-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.lang-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 7, 10, 0.72);
+    backdrop-filter: blur(16px);
+    padding: 20px;
+}
+
+.lang-modal.hidden {
+    display: none;
+}
+
+.lang-modal-card {
+    max-width: 440px;
+    width: 100%;
+    padding: 28px 26px;
+    text-align: center;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lang-modal-card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.lang-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.lang-modal-actions .btn {
+    flex: 1;
+    min-width: 130px;
+}
