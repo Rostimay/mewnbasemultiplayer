@@ -53,9 +53,9 @@ public class PlanetGenConfig {
         c.wetnessBias = MathUtils.random(-0.25f, 0.25f);
         c.temperatureBias = MathUtils.random(-0.22f, 0.22f);
 
-        c.enableVolcanos = MathUtils.randomBoolean(0.7f);
-        c.enableSamples = MathUtils.randomBoolean(0.8f);
-        c.enableNpcs = MathUtils.randomBoolean(0.7f);
+        c.enableVolcanos = true;
+        c.enableSamples = true;
+        c.enableNpcs = true;
         c.tempDayNightAmplitude = MathUtils.random(0.1f, 0.45f);
         c.weatherTempInfluence = MathUtils.random(0.2f, 0.6f);
         c.weatherChanceMultiplier = MathUtils.random(0.7f, 1.4f);

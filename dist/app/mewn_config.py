@@ -25,7 +25,7 @@ BACKUPS_DIR = os.environ.get("MEWNBASE_BACKUPS_DIR", os.path.join(ROOT_DIR, "Sav
 LAUNCHER_SETTINGS_PATH = os.path.join(APP_DIR, "launcher_settings.json")
 COOP_PATCH_PATH = os.path.join(APP_DIR, "patches", "MewnBaseMP-v1.0.4-1.0.2.zip")
 COOP_VERSION_FILE = os.path.join(APP_DIR, "patches", "coop_version.txt")
-COOP_PATCH_VERSION = "v1.0.4-fix73 (1.0.2)"
+COOP_PATCH_VERSION = "v1.0.4-fix74 (1.0.2)"
 DIFFICULTY_KEYS = ("easy", "medium", "hard", "nightmare", "hell")
 
 

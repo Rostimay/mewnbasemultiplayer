@@ -651,10 +651,7 @@ implements Pool.Poolable {
     private static Biomes resolveBaseBiome(int altIndex, int wetIndex, int tempIndex) {
         Biomes base = biomeTable[altIndex][wetIndex];
         if (!ICE_BIOME_ENABLED && base == Biomes.ice) {
-            return Biomes.rock;
-        }
-        if (tempIndex <= 2 && base == Biomes.volcanic) {
-            return Biomes.rock;
+            return Biomes.ground;
         }
         return base;
     }
