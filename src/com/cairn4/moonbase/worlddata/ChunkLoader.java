@@ -18,12 +18,14 @@ import com.cairn4.moonbase.worlddata.GroundTileData;
 import com.cairn4.moonbase.worlddata.WorldData;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 
 public class ChunkLoader {
     private FileHandle file;
     World world;
     ArrayList<GridPoint2> adjacentChunks = new ArrayList();
+    private final HashSet<Chunk> visibleChunks = new HashSet<Chunk>();
 
     public ChunkLoader(World world) {
         this.world = world;
@@ -75,40 +77,71 @@ public class ChunkLoader {
     public void changeChunks(int newChunkX, int newChunkY) {
         Gdx.app.debug("MewnBase", "Ground tile pool free: " + this.world.groundTilePool.getFree());
         this.adjacentChunks = Tile.GET_ADJACENT_COORDS(newChunkX, newChunkY);
-        for (Map.Entry<String, Chunk> entry : this.world.worldChunks.entrySet()) {
-            int cx = entry.getValue().chunkX;
-            int cy = entry.getValue().chunkY;
-            GridPoint2 chunkCoord = World.getGridPointFromPoolAndSet(cx, cy);
+        if (this.visibleChunks.isEmpty()) {
+            for (Chunk c : this.world.worldChunks.values()) {
+                if (c != null && c.isVisible()) {
+                    this.visibleChunks.add(c);
+                }
+            }
+        }
+        ArrayList<Chunk> toHide = new ArrayList<Chunk>();
+        for (Chunk c : this.visibleChunks) {
+            if (c == null) continue;
+            GridPoint2 chunkCoord = World.getGridPointFromPoolAndSet(c.chunkX, c.chunkY);
             boolean isAdjacent = false;
             for (GridPoint2 gp : this.adjacentChunks) {
                 if (!gp.equals(chunkCoord)) continue;
                 isAdjacent = true;
                 break;
             }
-            if (!isAdjacent && entry.getValue().isVisible()) {
-                this.saveChunk(entry.getValue());
-                entry.getValue().hide();
-                entry.getValue().unloadGroundTiles();
+            if (!isAdjacent && c.isVisible()) {
+                toHide.add(c);
             }
             World.gridPointPool.free(chunkCoord);
-            chunkCoord = null;
         }
+        for (Chunk c : toHide) {
+            this.saveChunk(c);
+            c.hide();
+            c.unloadGroundTiles();
+            this.visibleChunks.remove(c);
+        }
+        HashSet<String> newlyShown = new HashSet<String>();
         for (GridPoint2 gp : this.adjacentChunks) {
             String key = "" + gp.x + "," + gp.y;
             if (this.world.worldChunks.containsKey(key)) {
-                if (this.world.worldChunks.get(key).isVisible()) continue;
                 Chunk c = this.world.worldChunks.get(key);
+                if (c.isVisible()) {
+                    this.visibleChunks.add(c);
+                    continue;
+                }
                 this.loadGroundTiles(c);
                 c.addEnvironmentFx();
                 c.show();
+                this.visibleChunks.add(c);
+                newlyShown.add(key);
                 continue;
             }
             Gdx.app.log("MewnBase", "ChunkLoader: Creating new chunk: " + key);
             Chunk chunk = this.world.createChunk(gp.x, gp.y);
+            if (chunk != null) {
+                this.visibleChunks.add(chunk);
+                newlyShown.add(key);
+            }
         }
-        for (GridPoint2 gp : this.adjacentChunks) {
-            String key = "" + gp.x + "," + gp.y;
-            this.world.worldChunks.get(key).updateAutoTile();
+        if (!newlyShown.isEmpty()) {
+            for (GridPoint2 gp : this.adjacentChunks) {
+                String key = "" + gp.x + "," + gp.y;
+                if (newlyShown.contains(key)
+                        || newlyShown.contains("" + (gp.x + 1) + "," + gp.y)
+                        || newlyShown.contains("" + (gp.x - 1) + "," + gp.y)
+                        || newlyShown.contains("" + gp.x + "," + (gp.y + 1))
+                        || newlyShown.contains("" + gp.x + "," + (gp.y - 1))) {
+                    Chunk c = this.world.worldChunks.get(key);
+                    if (c != null) {
+                        c.updateAutoTile();
+                    }
+                }
+            }
         }
         this.adjacentChunks = null;
     }
@@ -116,7 +149,10 @@ public class ChunkLoader {
     public void removeChunk(int chunkX, int chunkY) {
         String key = chunkX + "-" + chunkY;
         Gdx.app.debug("MoonBase", "ChunkLoader: Chunk removed " + key);
-        this.world.worldChunks.remove(key);
+        Chunk removed = this.world.worldChunks.remove(key);
+        if (removed != null) {
+            this.visibleChunks.remove(removed);
+        }
     }
 
     public void restoreAllAvailable() {
@@ -142,6 +178,7 @@ public class ChunkLoader {
     }
 
     public HashMap<String, Chunk> loadAllChunks(WorldData wd) {
+        this.visibleChunks.clear();
         HashMap<String, Chunk> allChunks = new HashMap<String, Chunk>();
         for (ChunkData cd : wd.chunkDataMap.values()) {
             Chunk c = new Chunk(this.world, cd.x, cd.y, true);

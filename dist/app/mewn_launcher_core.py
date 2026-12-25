@@ -901,7 +901,10 @@ def build_java_command(log_fn=log_stdout, use_agent=None):
         jars.append(os.path.join("game", MOD_JAR_NAME))
         log_fn("AntigravityMod подключён.", "success")
 
-    cmd = [java_bin, "-Xmx2G", "-Dfile.encoding=UTF-8"]
+    if any(k in java_bin.lower() for k in ("jdk21", "jdk-21", "jdk_21", "java-21")):
+        cmd = [java_bin, "-XX:+UseZGC", "-XX:+ZGenerational", "-Xms512M", "-Xmx3G", "-Dfile.encoding=UTF-8"]
+    else:
+        cmd = [java_bin, "-Xms512M", "-Xmx2G", "-Dfile.encoding=UTF-8"]
     try:
         _steam_nick = detect_steam_persona_name()
         if _steam_nick:
@@ -927,7 +930,7 @@ def build_java_command(log_fn=log_stdout, use_agent=None):
 def launch_managed_process(use_agent=False, log_fn=log_stdout):
     """Launch MewnBase with piped stdout/stderr for real-time logging & hardcore monitoring."""
     cmd = build_java_command(log_fn, use_agent=use_agent)
-    log_fn(f"Запускаю: {os.path.basename(cmd[0])} -Xmx2G ... {cmd[-1]}", "info")
+    log_fn(f"Запускаю: {os.path.basename(cmd[0])} {' '.join(cmd[1:4])} ... {cmd[-1]}", "info")
     return subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,

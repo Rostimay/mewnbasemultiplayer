@@ -768,16 +768,24 @@ public class TerrainGen {
                     if (distanceMod != null) {
                         noise[x][y] = distanceMod.distanceMod(x, y, noise[x][y]);
                     }
-                    noise[x][y] = MathUtils.clamp(distanceMod != null ? noise[x][y] + this.altitudeBias : noise[x][y], -1.0f, 1.0f);
-                    if (noise[x][y] < this.mingen) {
-                        this.mingen = noise[x][y];
-                    }
-                    if (!(noise[x][y] > this.maxgen)) continue;
-                    this.maxgen = noise[x][y];
+                    noise[x][y] = MathUtils.clamp(noise[x][y], -1.0f, 1.0f);
                 }
             }
             layerF *= 3.5f;
             weight *= 0.5f;
+        }
+        for (int x = 0; x < width; ++x) {
+            for (int y = 0; y < height; ++y) {
+                if (distanceMod != null) {
+                    noise[x][y] = MathUtils.clamp(noise[x][y] + this.altitudeBias, -1.0f, 1.0f);
+                }
+                if (noise[x][y] < this.mingen) {
+                    this.mingen = noise[x][y];
+                }
+                if (noise[x][y] > this.maxgen) {
+                    this.maxgen = noise[x][y];
+                }
+            }
         }
         return noise;
     }
@@ -798,16 +806,22 @@ public class TerrainGen {
                     if (distanceMod != null) {
                         noise[x][y] = distanceMod.distanceMod(x, y, noise[x][y]);
                     }
-                    noise[x][y] = MathUtils.clamp(noise[x][y] + wetnessBias, -1.0f, 1.0f);
-                    if (noise[x][y] < this.mingen) {
-                        this.mingen = noise[x][y];
-                    }
-                    if (!(noise[x][y] > this.maxgen)) continue;
-                    this.maxgen = noise[x][y];
+                    noise[x][y] = MathUtils.clamp(noise[x][y], -1.0f, 1.0f);
                 }
             }
             layerF *= 3.5f;
             weight *= 0.25f;
+        }
+        for (int x = 0; x < width; ++x) {
+            for (int y = 0; y < height; ++y) {
+                noise[x][y] = MathUtils.clamp(noise[x][y] + this.wetnessBias, -1.0f, 1.0f);
+                if (noise[x][y] < this.mingen) {
+                    this.mingen = noise[x][y];
+                }
+                if (noise[x][y] > this.maxgen) {
+                    this.maxgen = noise[x][y];
+                }
+            }
         }
         return noise;
     }
@@ -828,16 +842,22 @@ public class TerrainGen {
                     if (distanceMod != null) {
                         noise[x][y] = distanceMod.distanceMod(x, y, noise[x][y]);
                     }
-                    noise[x][y] = MathUtils.clamp(noise[x][y] + temperatureBias, -1.0f, 1.0f);
-                    if (noise[x][y] < this.mingen) {
-                        this.mingen = noise[x][y];
-                    }
-                    if (!(noise[x][y] > this.maxgen)) continue;
-                    this.maxgen = noise[x][y];
+                    noise[x][y] = MathUtils.clamp(noise[x][y], -1.0f, 1.0f);
                 }
             }
             layerF *= 3.5f;
             weight *= 0.25f;
+        }
+        for (int x = 0; x < width; ++x) {
+            for (int y = 0; y < height; ++y) {
+                noise[x][y] = MathUtils.clamp(noise[x][y] + this.temperatureBias, -1.0f, 1.0f);
+                if (noise[x][y] < this.mingen) {
+                    this.mingen = noise[x][y];
+                }
+                if (noise[x][y] > this.maxgen) {
+                    this.maxgen = noise[x][y];
+                }
+            }
         }
         return noise;
     }
