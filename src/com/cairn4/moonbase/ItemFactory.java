@@ -89,7 +89,9 @@ public class ItemFactory {
         ItemData data = null;
         for (ItemData i : ITEMDATALIST) {
             if (!i.id.equals(id)) continue;
-            data = i;
+            if (data == null || (i.requires != null && !i.requires.isEmpty())) {
+                data = i;
+            }
         }
         if (data == null) {
             MoonBase.error("Can't find item data for " + id);

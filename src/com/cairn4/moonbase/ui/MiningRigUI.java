@@ -376,6 +376,11 @@ implements Telegraph {
             notifyLocked();
             return;
         }
+        if (this.itemStorageBehavior == null || this.itemStorageBehavior.getItemList() == null
+                || storageIndex < 0 || storageIndex >= this.itemStorageBehavior.getItemList().size()) {
+            this.updateGrid();
+            return;
+        }
         int spaceAvailableForItem = this.playerInventory.getSpaceAvailableFor(this.itemStorageBehavior.getItemList().get(storageIndex).getId());
         if (spaceAvailableForItem > 0) {
             if (moveStack) {
@@ -405,6 +410,11 @@ implements Telegraph {
     private void moveToStorage(int inventoryIndex, boolean moveStack) {
         if (isLockedByOther()) {
             notifyLocked();
+            return;
+        }
+        if (this.playerInventory == null || this.playerInventory.getItemList() == null
+                || inventoryIndex < 0 || inventoryIndex >= this.playerInventory.getItemList().size()) {
+            this.updateGrid();
             return;
         }
         int spaceAvailableForItem = this.itemStorageBehavior.getSpaceAvailableFor(this.playerInventory.getItemList().get(inventoryIndex).getId());

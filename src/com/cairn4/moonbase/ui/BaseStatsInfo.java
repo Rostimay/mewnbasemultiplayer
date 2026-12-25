@@ -201,6 +201,9 @@ implements Telegraph {
     @Override
     public boolean handleMessage(Telegram msg) {
         if (msg.message == 50) {
+            if (this.hud == null || this.hud.gameScreen == null || this.hud.gameScreen.world == null || this.hud.gameScreen.world.getPlayer() == null) {
+                return false;
+            }
             this.baseGroup = this.hud.gameScreen.world.getPlayer().getCurrentBase();
             if (this.baseGroup != null) {
                 this.oxygenStats.setBaseGroup(this.baseGroup);

@@ -103,6 +103,10 @@ public class GameLoader {
     }
 
     public void autoSave(World w) {
+        if ("multiplayer_received".equals(MoonBase.currentSaveFolder)
+                || (w != null && w.gameScreen != null && Server.getActiveServer() == null && w.gameScreen.client instanceof Client)) {
+            return;
+        }
         this.world = w;
         new Thread(new Runnable(){
 
